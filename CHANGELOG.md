@@ -5,6 +5,14 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.0.2] — 2026-12-26 *(Theme & Plugin Scorecard Polish)*
+
+- Updated bundled **Kasturi `1.0.1`** theme (`.obsidian/themes/Kasturi/`): compacted `theme.css` (`253 KB → 110 KB`) with zero `!important`, zero `:has()`, and zero `text-indent` overrides.
+- Updated bundled **Kasturi PDF Studio `1.0.2`** (`.obsidian/plugins/kasturi-pdf-studio/`): zero-`!important` `styles.css`, deterministic `esbuild` build output, and build provenance workflow upstream.
+- Added [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+---
+
 ## [v1.0.1] — 2026-12-26 *(Plugin Community Compliance Update)*
 
 - Updated bundled **Kasturi PDF Studio `1.0.1`** (`.obsidian/plugins/kasturi-pdf-studio/`) with zero-`innerHTML` SVG DOM rendering, `Setting.setHeading()` settings tab, popout window `activeDocument` hooks, `window` timers, and `eslint-plugin-obsidianmd` compliance.
