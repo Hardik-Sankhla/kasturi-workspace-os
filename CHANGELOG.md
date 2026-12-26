@@ -5,6 +5,12 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.0.1] — 2026-12-26 *(Plugin Community Compliance Update)*
+
+- Updated bundled **Kasturi PDF Studio `1.0.1`** (`.obsidian/plugins/kasturi-pdf-studio/`) with zero-`innerHTML` SVG DOM rendering, `Setting.setHeading()` settings tab, popout window `activeDocument` hooks, `window` timers, and `eslint-plugin-obsidianmd` compliance.
+
+---
+
 ## [v1.0.0] — 2026-12-26 *(First Stable Public Release)*
 
 ### Upgraded & Verified
