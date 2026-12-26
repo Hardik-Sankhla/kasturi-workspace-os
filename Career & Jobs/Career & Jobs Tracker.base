@@ -1,0 +1,9 @@
+views:
+  - type: table
+    name: Career & Jobs Tracker
+    filters:
+      and:
+        - file.inFolder("Career & Jobs")
+    order:
+      - file.name
+      - file.mtime

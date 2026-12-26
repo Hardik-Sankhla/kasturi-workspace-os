@@ -1,0 +1,19 @@
+{
+	"nodes":[
+		{"id":"grp-core","type":"group","x":-680,"y":-360,"width":1460,"height":300,"color":"5","label":"Control Center & Dashboards"},
+		{"id":"grp-study","type":"group","x":-610,"y":120,"width":1320,"height":310,"color":"4","label":"Study, Code & Showcases"},
+		{"id":"n-ops","type":"text","text":"## Dual Terminals & Sync\n- **Obsidian Terminal:** Vault-scoped quick commands (`sync & push`)\n- **Diagnostics Terminal:** System uptime, disk & memory telemetry\n- **Theme:** Kasturi 🌸 — Made with ❤️ & 🌸 by Hardik Sankhla","x":420,"y":-310,"width":320,"height":210,"color":"2"},
+		{"id":"n-dash","type":"file","file":"Dashboard.md","x":-640,"y":-310,"width":320,"height":210,"color":"5"},
+		{"id":"n-showcase","type":"file","file":"Notebook Showcase.md","x":-580,"y":170,"width":320,"height":230,"color":"4"},
+		{"id":"n-sysguide","type":"file","file":"ML Systems/Documentation/Systems Study Guide.md","x":-110,"y":170,"width":320,"height":230,"color":"1"},
+		{"id":"n-workflow","type":"text","text":"## Creative Building Blocks\n- **Bento Grids:** `> [!multi-column]`\n- **Diagrams:** Mermaid Flow, Sequence, Gantt, Pie, ER\n- **Interactive:** `<details>` flashcards, `<progress>`, `.spec-grid`, `.terminal-box`","x":360,"y":170,"width":320,"height":230,"color":"3"},
+		{"id":"n-kanban","type":"file","file":"Kanban Dashboard.md","x":-110,"y":-310,"width":320,"height":210,"color":"6"}
+	],
+	"edges":[
+		{"id":"ce1","fromNode":"n-dash","fromSide":"right","toNode":"n-kanban","toSide":"left","color":"5","label":"Execution"},
+		{"id":"ce2","fromNode":"n-kanban","fromSide":"right","toNode":"n-ops","toSide":"left","color":"2","label":"Automation"},
+		{"id":"ce3","fromNode":"n-dash","fromSide":"bottom","toNode":"n-showcase","toSide":"top","color":"4","label":"Templates & CSS"},
+		{"id":"ce4","fromNode":"n-kanban","fromSide":"bottom","toNode":"n-sysguide","toSide":"top","color":"6","label":"Study Track"},
+		{"id":"ce5","fromNode":"n-showcase","fromSide":"right","toNode":"n-workflow","toSide":"left","color":"3","label":"Patterns"}
+	]
+}

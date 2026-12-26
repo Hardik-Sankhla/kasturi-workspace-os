@@ -1,0 +1,9 @@
+views:
+  - type: table
+    name: Projects & Ideas
+    filters:
+      and:
+        - file.inFolder("Projects")
+    order:
+      - file.name
+      - file.mtime

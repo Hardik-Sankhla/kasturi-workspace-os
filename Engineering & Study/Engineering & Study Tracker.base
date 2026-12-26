@@ -1,0 +1,9 @@
+views:
+  - type: table
+    name: Engineering & Study Tracker
+    filters:
+      and:
+        - file.inFolder("Engineering & Study")
+    order:
+      - file.name
+      - file.mtime

@@ -1,0 +1,229 @@
+{
+  "workspaces": {
+    "Dashboard": {
+      "main": {
+        "id": "dash-main",
+        "type": "split",
+        "children": [
+          {
+            "id": "dash-leaf-1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Dashboard.md",
+                "mode": "preview",
+                "source": false
+              }
+            }
+          }
+        ],
+        "direction": "vertical"
+      },
+      "left": {
+        "id": "dash-left",
+        "type": "split",
+        "children": [],
+        "collapsed": false,
+        "width": 260
+      },
+      "right": {
+        "id": "dash-right",
+        "type": "split",
+        "children": [],
+        "collapsed": true,
+        "width": 260
+      },
+      "active": "dash-leaf-1"
+    },
+    "Study": {
+      "main": {
+        "id": "study-main",
+        "type": "split",
+        "children": [
+          {
+            "id": "study-leaf-1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ML Systems/ML Systems Master Index.md",
+                "mode": "preview",
+                "source": false
+              }
+            }
+          },
+          {
+            "id": "study-leaf-2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ML Systems/Documentation/Systems Study Guide.md",
+                "mode": "preview",
+                "source": false
+              }
+            }
+          }
+        ],
+        "direction": "vertical"
+      },
+      "left": {
+        "id": "study-left",
+        "type": "split",
+        "children": [],
+        "collapsed": false,
+        "width": 260
+      },
+      "right": {
+        "id": "study-right",
+        "type": "split",
+        "children": [],
+        "collapsed": false,
+        "width": 280
+      },
+      "active": "study-leaf-1"
+    },
+    "Engineering": {
+      "main": {
+        "id": "eng-main",
+        "type": "split",
+        "children": [
+          {
+            "id": "eng-leaf-1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Projects/Project Board.md",
+                "mode": "preview",
+                "source": false
+              }
+            }
+          },
+          {
+            "id": "eng-leaf-2",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "ML Systems/ML Systems Architecture.canvas"
+              }
+            }
+          }
+        ],
+        "direction": "vertical"
+      },
+      "left": {
+        "id": "eng-left",
+        "type": "split",
+        "children": [],
+        "collapsed": false,
+        "width": 260
+      },
+      "right": {
+        "id": "eng-right",
+        "type": "split",
+        "children": [],
+        "collapsed": true,
+        "width": 260
+      },
+      "active": "eng-leaf-1"
+    },
+    "Creative Split": {
+      "main": {
+        "id": "cs-main",
+        "type": "split",
+        "children": [
+          {
+            "id": "cs-leaf-1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ML Systems/ML Systems Master Index.md",
+                "mode": "source",
+                "source": false
+              }
+            }
+          },
+          {
+            "id": "cs-leaf-2",
+            "type": "leaf",
+            "state": {
+              "type": "localgraph",
+              "state": {
+                "file": "ML Systems/ML Systems Master Index.md"
+              }
+            }
+          }
+        ],
+        "direction": "vertical"
+      },
+      "left": {
+        "id": "cs-left",
+        "type": "split",
+        "children": [],
+        "collapsed": false,
+        "width": 250
+      },
+      "right": {
+        "id": "cs-right",
+        "type": "split",
+        "children": [],
+        "collapsed": false,
+        "width": 260
+      },
+      "active": "cs-leaf-1"
+    },
+    "PDF Reading": {
+      "main": {
+        "id": "pdf-main",
+        "type": "split",
+        "children": [
+          {
+            "id": "pdf-leaf-1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Examples/Engineering Study Example.md",
+                "mode": "preview",
+                "source": false
+              }
+            }
+          },
+          {
+            "id": "pdf-leaf-2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ML Systems/ML Systems Master Index.md",
+                "mode": "source",
+                "source": false
+              }
+            }
+          }
+        ],
+        "direction": "vertical"
+      },
+      "left": {
+        "id": "pdf-left",
+        "type": "split",
+        "children": [],
+        "collapsed": true,
+        "width": 250
+      },
+      "right": {
+        "id": "pdf-right",
+        "type": "split",
+        "children": [],
+        "collapsed": true,
+        "width": 260
+      },
+      "active": "pdf-leaf-1"
+    }
+  },
+  "active": "Dashboard"
+}

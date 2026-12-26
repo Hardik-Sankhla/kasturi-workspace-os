@@ -1,0 +1,19 @@
+# Changelog — Kasturi Workspace OS
+
+**Kasturi 🌸 — Official Obsidian Theme** *(Pre-Wired Reference Vault)*  
+Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (`https://github.com/Hardik-Sankhla`)
+
+---
+
+## [v1.0.0] — 2026-12-26 *(First Stable Public Release)*
+
+### Upgraded & Verified
+- Bundled **Kasturi `1.0.0`** (`theme.css`) with full syntax `--code-*` palette, Core Bases / Command Palette / Graph Controls / Mobile polish, Light Mode checkbox contrast, and narrow status bar guards.
+- Bundled **Kasturi PDF Studio `1.0.0`** (`main.js`, `manifest.json`, `versions.json`) with Command Palette actions, `PluginSettingTab`, `vault.on("delete")` cleanup, `pointerup` touch/stylus capture, and async distant-page pulse timing.
+- Fixed 5-board heading alignment in [`Templates/Scripts/kanban-dashboard/view.js`](Templates/Scripts/kanban-dashboard/view.js) (`Studying` classification and exact `Done`/`Completed`/`In Progress`/`Backlog` section writes without duplicate headings).
+
+---
+
+## [v0.9.0] — 2026-12-26 *(Pre-1.0 Stabilization Release)*
+
+- Initial sanitized reference vault with example notebooks, `.base` trackers, Canvas architectures, DataviewJS Bento dashboard, Master Kanban, and `kasturi-workspace-os.zip`.

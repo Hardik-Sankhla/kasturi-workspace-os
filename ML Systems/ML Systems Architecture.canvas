@@ -1,0 +1,11 @@
+{
+	"nodes":[
+		{"id":"ml-data","type":"text","x":-340,"y":-80,"width":240,"height":110,"color":"6","text":"### Data Pipeline\nSharded streaming, tokenization & prefetching"},
+		{"id":"ml-train","type":"text","x":-20,"y":-80,"width":240,"height":110,"color":"3","text":"### Training Loop\nAutodiff, mixed precision & distributed sync"},
+		{"id":"ml-serve","type":"text","x":300,"y":-80,"width":240,"height":110,"color":"4","text":"### Inference Serving\nQuantization, KV-cache & latency SLOs"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"ml-data","fromSide":"right","toNode":"ml-train","toSide":"left","label":"batches"},
+		{"id":"e2","fromNode":"ml-train","fromSide":"right","toNode":"ml-serve","toSide":"left","label":"weights"}
+	]
+}
