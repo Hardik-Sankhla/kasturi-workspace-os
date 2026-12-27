@@ -1,12 +1,12 @@
 ---
-cssclasses: [sakura-grid]
+cssclasses: [kasturi-grid]
 tags: [kasturi, engineering, architecture]
 ---
 
 # Engineering Study Example
 
-> [!sakura] Focus & Architecture Notes
-> Sample technical study note using `cssclasses: [sakura-grid]` with Kasturi's Rosewater (`#f5e0dc`) accent and floral dividers.
+> [!kasturi] Focus & Architecture Notes
+> Sample technical study note using `cssclasses: [kasturi-grid]` with Kasturi's Rosewater (`#f5e0dc`) accent and floral dividers.
 
 ---
 

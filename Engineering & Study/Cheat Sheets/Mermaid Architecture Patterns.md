@@ -1,5 +1,5 @@
 ---
-cssclasses: [sakura-grid]
+cssclasses: [kasturi-grid]
 tags: [cheat-sheet, mermaid]
 ---
 

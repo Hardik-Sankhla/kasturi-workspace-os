@@ -1,12 +1,12 @@
 ---
-cssclasses: [sakura-ruled]
+cssclasses: [kasturi-ruled]
 tags: [kasturi, ml-systems, lab]
 ---
 
 # ML Systems Lab Example
 
 > [!info] Ruled Notebook Mode
-> This example demonstrates `cssclasses: [sakura-ruled]` for structured textbook and paper notes.
+> This example demonstrates `cssclasses: [kasturi-ruled]` for structured textbook and paper notes.
 
 ---
 

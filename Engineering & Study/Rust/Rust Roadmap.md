@@ -1,5 +1,5 @@
 ---
-cssclasses: [sakura-dots]
+cssclasses: [kasturi-dots]
 tags: [rust, roadmap]
 ---
 

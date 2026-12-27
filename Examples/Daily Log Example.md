@@ -1,12 +1,12 @@
 ---
-cssclasses: [sakura-dots]
+cssclasses: [kasturi-dots]
 tags: [kasturi, daily-log]
 ---
 
 # Daily Log Example
 
-> [!sakura] Today's Intention
-> Deep work block on systems architecture and reading review (`cssclasses: [sakura-dots]`).
+> [!kasturi] Today's Intention
+> Deep work block on systems architecture and reading review (`cssclasses: [kasturi-dots]`).
 
 ---
 

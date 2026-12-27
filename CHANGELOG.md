@@ -7,7 +7,7 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ## [v1.0.3] — 2026-12-26 *(Sub-90 KB Kasturi 1.0.2 Theme Sync)*
 
-- Updated bundled **Kasturi `1.0.2`** theme (`.obsidian/themes/Kasturi/`): compacted `theme.css` cleanly below `90 KB` (`~89.2 KB`) while preserving 100% style parity and Sakura visual checks.
+- Updated bundled **Kasturi `1.0.2`** theme (`.obsidian/themes/Kasturi/`): compacted `theme.css` cleanly below `90 KB` (`~89.2 KB`) while preserving 100% style parity and Kasturi visual checks.
 
 ---
 

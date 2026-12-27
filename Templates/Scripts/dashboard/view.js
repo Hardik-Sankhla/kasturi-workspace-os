@@ -193,22 +193,45 @@ async function openKasturiShareStudio(mode = "dual") {
   }
 }
 
+function decorateShareFlexBtn(btn, subLabel) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "12");
+  svg.setAttribute("height", "12");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z");
+  svg.appendChild(p);
+  btn.appendChild(svg);
+  btn.createSpan({ cls: "kasturi-shareflex-tag", text: "ShareFlex" });
+  if (subLabel) btn.createSpan({ cls: "kasturi-shareflex-sub", text: subLabel });
+}
+
 // === 2. Interactive Action Bar ===
 const actions = shell.createDiv({ cls: "lin-actions" });
 const btns = [
   { label: "+ Today's Dev Log", primary: true, cmd: "daily-notes" },
   { label: "+ Quick Capture", cmd: "quickadd:choice:quick-capture-inbox" },
   { label: "Search Vault", cmd: "global-search:open" },
-  { label: "Kanban Dashboard", path: "Kanban Dashboard.md" },
+  { label: "Kanban", path: "Kanban Dashboard.md" },
   { label: "ML Systems", path: "ML Systems/ML Systems Dashboard.md" },
   { label: "Engineering", path: "Engineering & Study/Engineering Dashboard.md" },
   { label: "Career", path: "Career & Jobs/Career Dashboard.md" },
   { label: "Library", path: "Library/Library Dashboard.md" },
   { label: "Showcase", path: "Notebook Showcase.md" },
-  { label: "Share Flex Card ✨", onClick: () => void openKasturiShareStudio("dual") },
+  { label: "Card", shareflex: true, onClick: () => void openKasturiShareStudio("dual") },
 ];
 for (const b of btns) {
-  const el = actions.createEl("button", { cls: b.primary ? "lin-btn primary" : "lin-btn", text: b.label });
+  const el = actions.createEl("button", {
+    cls: b.shareflex ? "kasturi-shareflex-btn" : b.primary ? "lin-btn primary" : "lin-btn",
+    text: b.shareflex ? "" : b.label,
+  });
+  if (b.shareflex) decorateShareFlexBtn(el, b.label);
   el.addEventListener("click", (e) => {
     e.preventDefault();
     if (b.onClick) b.onClick();
@@ -857,9 +880,9 @@ readHead.createSpan({ text: "Continue Reading & Research" });
 const readActions = readHead.createDiv({ cls: "lib-card-actions" });
 const readObsBadge = readActions.createEl("span", { cls: "lin-tag purple", text: "0 observations" });
 const readShareBtn = readActions.createEl("button", {
-  cls: "lin-btn lib-mini-btn",
-  text: "Share Wrapped ✨",
+  cls: "kasturi-shareflex-btn is-compact",
 });
+decorateShareFlexBtn(readShareBtn, "Reading");
 readShareBtn.addEventListener("click", (e) => {
   e.preventDefault();
   void openKasturiShareStudio("reading");

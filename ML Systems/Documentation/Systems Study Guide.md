@@ -1,5 +1,5 @@
 ---
-cssclasses: [sakura-grid]
+cssclasses: [kasturi-grid]
 tags: [ml-systems, docs]
 ---
 

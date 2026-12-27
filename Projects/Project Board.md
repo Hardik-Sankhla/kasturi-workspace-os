@@ -15,7 +15,7 @@ kanban-plugin: board
 ## Done
 
 - [x] Configure Kasturi 4-flavor color system #theme
-- [x] Add Sakura notebook paper backgrounds #ui
+- [x] Add Kasturi notebook paper backgrounds #ui
 
 %% kanban:settings
 ```

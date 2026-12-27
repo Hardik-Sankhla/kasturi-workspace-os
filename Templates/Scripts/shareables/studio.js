@@ -3,9 +3,9 @@
 const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"] || null;
 
 const SHARE_THEMES = {
-  sakuraDark: {
-    id: "sakuraDark",
-    label: "Sakura Night",
+  kasturiDark: {
+    id: "kasturiDark",
+    label: "Kasturi Night",
     bg1: "#161417",
     bg2: "#221b22",
     cardBg: "rgba(255,255,255,0.045)",
@@ -184,7 +184,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawSakuraPetal(ctx, cx, cy, scale, rot, fill) {
+function drawKasturiBlossom(ctx, cx, cy, scale, rot, fill) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(rot);
@@ -204,7 +204,7 @@ function drawSakuraPetal(ctx, cx, cy, scale, rot, fill) {
 }
 
 function renderCardCanvas(canvas, stats, options) {
-  const theme = SHARE_THEMES[options.themeId] || SHARE_THEMES.sakuraDark;
+  const theme = SHARE_THEMES[options.themeId] || SHARE_THEMES.kasturiDark;
   const ratio = SHARE_RATIOS[options.ratioId] || SHARE_RATIOS.post;
   const mode = options.mode || "reading";
   const handle = String(options.handle || "@kasturi.reader").trim();
@@ -227,8 +227,8 @@ function renderCardCanvas(canvas, stats, options) {
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  drawSakuraPetal(ctx, W - 95, 92, 1.35, 0.25, theme.pillBg);
-  drawSakuraPetal(ctx, 110, H - 90, 1.05, -0.4, theme.badgeBg);
+  drawKasturiBlossom(ctx, W - 95, 92, 1.35, 0.25, theme.pillBg);
+  drawKasturiBlossom(ctx, 110, H - 90, 1.05, -0.4, theme.badgeBg);
 
   const pad = Math.round(W * 0.055);
   const innerW = W - pad * 2;
@@ -407,12 +407,12 @@ function renderCardCanvas(canvas, stats, options) {
   ctx.fillText("github.com/Hardik-Sankhla/obsidian-kasturi", pad, H - pad + 10);
   ctx.textAlign = "right";
   ctx.fillStyle = theme.accent;
-  ctx.fillText("Kasturi Sakura OS 🌸", W - pad, H - pad + 10);
+  ctx.fillText("Kasturi OS", W - pad, H - pad + 10);
   ctx.textAlign = "left";
 }
 
 function buildSvgMarkup(stats, opts) {
-  const theme = SHARE_THEMES[opts.themeId] || SHARE_THEMES.sakuraDark;
+  const theme = SHARE_THEMES[opts.themeId] || SHARE_THEMES.kasturiDark;
   const mode = opts.mode || "dual";
   const handle = escapeXml(opts.handle || "@kasturi.reader");
   const fb = stats.featuredBook;
@@ -506,7 +506,7 @@ async function ensureFolderPath(filePath) {
 function openStudioModal(opts = {}) {
   const stats = collectStats(opts);
   let mode = opts.mode || "reading";
-  let themeId = opts.themeId || "sakuraDark";
+  let themeId = opts.themeId || "kasturiDark";
   let ratioId = opts.ratioId || "post";
   let storedHandle = "";
   try { storedHandle = (typeof localStorage !== "undefined" && localStorage.getItem("kasturi-share-handle")) || ""; } catch (_) {}
@@ -731,7 +731,7 @@ function openStudioModal(opts = {}) {
 
   saveSvgBtn.addEventListener("click", async () => {
     const folder = (plugin && plugin.settings?.shareablesFolder) || "Attachments/Shareables";
-    const darkSvg = buildSvgMarkup(stats, { themeId: "sakuraDark", mode, handle });
+    const darkSvg = buildSvgMarkup(stats, { themeId: "kasturiDark", mode, handle });
     const lightSvg = buildSvgMarkup(stats, { themeId: "alabasterLight", mode, handle });
     await ensureFolderPath(`${folder}/kasturi-stats.svg`);
     for (const [fn, content] of [["kasturi-stats.svg", darkSvg], ["kasturi-stats-light.svg", lightSvg]]) {

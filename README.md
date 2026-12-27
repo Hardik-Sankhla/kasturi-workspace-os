@@ -58,7 +58,7 @@ git clone --depth 1 https://github.com/Hardik-Sankhla/kasturi-workspace-os.git "
 
 ## Live Workspace Previews
 
-| Bento Dashboard &amp; Translucent Sakura Canopy | Kasturi PDF Studio &amp; Zero-Reload Marginalia |
+| Bento Dashboard &amp; Translucent Blossom Canopy | Kasturi PDF Studio &amp; Zero-Reload Marginalia |
 |---|---|
 | ![Kasturi Bento Dashboard](./.github/kasturi-dashboard.png) | ![Kasturi PDF Studio](./.github/kasturi-hero-preview.png) |
 

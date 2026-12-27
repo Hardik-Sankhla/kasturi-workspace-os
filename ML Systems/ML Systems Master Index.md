@@ -1,5 +1,5 @@
 ---
-cssclasses: [sakura-ruled]
+cssclasses: [kasturi-ruled]
 tags: [ml-systems, index]
 ---
 
