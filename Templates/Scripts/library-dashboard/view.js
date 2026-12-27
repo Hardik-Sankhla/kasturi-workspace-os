@@ -126,6 +126,11 @@ function getPlugin() {
 }
 
 async function openShareStudio(opts = {}) {
+  const plugin = getPlugin();
+  if (plugin && typeof plugin.openSidebarTab === "function") {
+    const docked = await plugin.openSidebarTab("share", opts);
+    if (docked) return;
+  }
   try {
     const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
     const openModal = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
@@ -134,9 +139,8 @@ async function openShareStudio(opts = {}) {
   } catch (err) {
     console.warn("Share studio script fallback:", err);
   }
-  const plugin = getPlugin();
   if (plugin && typeof plugin.openShareableModal === "function") {
-    plugin.openShareableModal(opts);
+    await plugin.openShareableModal(opts);
     return;
   }
   new Notice("Shareables Studio script not found.");

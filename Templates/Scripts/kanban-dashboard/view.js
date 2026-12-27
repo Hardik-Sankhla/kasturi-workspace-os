@@ -305,10 +305,15 @@ const hideDoneBtn = actions.createEl("button", { cls: "lin-btn", text: "Hide Don
 const shareBtn = actions.createEl("button", { cls: "lin-btn", text: "Share Sprint Card ✨" });
 shareBtn.addEventListener("click", async (e) => {
   e.preventDefault();
+  const { totalCards, totalDone } = parseBoardsFromCache();
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  if (plugin && typeof plugin.openSidebarTab === "function") {
+    const docked = await plugin.openSidebarTab("share", { mode: "workspace", tasksDone: totalDone, tasksTotal: totalCards });
+    if (docked) return;
+  }
   try {
     const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
     const openStudio = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
-    const { totalCards, totalDone } = parseBoardsFromCache();
     openStudio({ mode: "workspace", tasksDone: totalDone, tasksTotal: totalCards });
   } catch (err) {
     new Notice("Unable to open Shareable Studio: " + err.message);

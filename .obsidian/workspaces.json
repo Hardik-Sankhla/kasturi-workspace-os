@@ -30,9 +30,91 @@
       "right": {
         "id": "dash-right",
         "type": "split",
-        "children": [],
+        "children": [
+          {
+            "id": "dashboard-right-tabs",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "dashboard-ks",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-studio-sidebar",
+                  "state": {}
+                },
+                "icon": "highlighter",
+                "title": "Kasturi Studio"
+              },
+              {
+                "id": "dashboard-bl",
+                "type": "leaf",
+                "state": {
+                  "type": "backlink",
+                  "state": {
+                    "file": "Dashboard.md",
+                    "collapseAll": false,
+                    "showSearch": false
+                  }
+                },
+                "icon": "links-coming-in",
+                "title": "Backlinks"
+              },
+              {
+                "id": "dashboard-ol",
+                "type": "leaf",
+                "state": {
+                  "type": "outgoing-link",
+                  "state": {
+                    "file": "Dashboard.md"
+                  }
+                },
+                "icon": "links-going-out",
+                "title": "Outgoing links"
+              },
+              {
+                "id": "dashboard-tg",
+                "type": "leaf",
+                "state": {
+                  "type": "tag",
+                  "state": {
+                    "sortOrder": "frequency",
+                    "useHierarchy": true
+                  }
+                },
+                "icon": "lucide-tags",
+                "title": "Tags"
+              },
+              {
+                "id": "dashboard-pr",
+                "type": "leaf",
+                "state": {
+                  "type": "all-properties",
+                  "state": {
+                    "sortOrder": "frequency"
+                  }
+                },
+                "icon": "lucide-archive",
+                "title": "All properties"
+              },
+              {
+                "id": "dashboard-ot",
+                "type": "leaf",
+                "state": {
+                  "type": "outline",
+                  "state": {
+                    "file": "Dashboard.md",
+                    "followCursor": false
+                  }
+                },
+                "icon": "lucide-list",
+                "title": "Outline"
+              }
+            ],
+            "currentTab": 0
+          }
+        ],
         "collapsed": true,
-        "width": 260
+        "width": 296
       },
       "active": "dash-leaf-1"
     },
@@ -78,9 +160,91 @@
       "right": {
         "id": "study-right",
         "type": "split",
-        "children": [],
+        "children": [
+          {
+            "id": "study-right-tabs",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "study-ks",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-studio-sidebar",
+                  "state": {}
+                },
+                "icon": "highlighter",
+                "title": "Kasturi Studio"
+              },
+              {
+                "id": "study-bl",
+                "type": "leaf",
+                "state": {
+                  "type": "backlink",
+                  "state": {
+                    "file": "ML Systems/ML Systems Master Index.md",
+                    "collapseAll": false,
+                    "showSearch": false
+                  }
+                },
+                "icon": "links-coming-in",
+                "title": "Backlinks"
+              },
+              {
+                "id": "study-ol",
+                "type": "leaf",
+                "state": {
+                  "type": "outgoing-link",
+                  "state": {
+                    "file": "ML Systems/ML Systems Master Index.md"
+                  }
+                },
+                "icon": "links-going-out",
+                "title": "Outgoing links"
+              },
+              {
+                "id": "study-tg",
+                "type": "leaf",
+                "state": {
+                  "type": "tag",
+                  "state": {
+                    "sortOrder": "frequency",
+                    "useHierarchy": true
+                  }
+                },
+                "icon": "lucide-tags",
+                "title": "Tags"
+              },
+              {
+                "id": "study-pr",
+                "type": "leaf",
+                "state": {
+                  "type": "all-properties",
+                  "state": {
+                    "sortOrder": "frequency"
+                  }
+                },
+                "icon": "lucide-archive",
+                "title": "All properties"
+              },
+              {
+                "id": "study-ot",
+                "type": "leaf",
+                "state": {
+                  "type": "outline",
+                  "state": {
+                    "file": "ML Systems/ML Systems Master Index.md",
+                    "followCursor": false
+                  }
+                },
+                "icon": "lucide-list",
+                "title": "Outline"
+              }
+            ],
+            "currentTab": 0
+          }
+        ],
         "collapsed": false,
-        "width": 280
+        "width": 296
       },
       "active": "study-leaf-1"
     },
@@ -124,9 +288,91 @@
       "right": {
         "id": "eng-right",
         "type": "split",
-        "children": [],
+        "children": [
+          {
+            "id": "engineering-right-tabs",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "engineering-ks",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-studio-sidebar",
+                  "state": {}
+                },
+                "icon": "highlighter",
+                "title": "Kasturi Studio"
+              },
+              {
+                "id": "engineering-bl",
+                "type": "leaf",
+                "state": {
+                  "type": "backlink",
+                  "state": {
+                    "file": "Projects/Project Board.md",
+                    "collapseAll": false,
+                    "showSearch": false
+                  }
+                },
+                "icon": "links-coming-in",
+                "title": "Backlinks"
+              },
+              {
+                "id": "engineering-ol",
+                "type": "leaf",
+                "state": {
+                  "type": "outgoing-link",
+                  "state": {
+                    "file": "Projects/Project Board.md"
+                  }
+                },
+                "icon": "links-going-out",
+                "title": "Outgoing links"
+              },
+              {
+                "id": "engineering-tg",
+                "type": "leaf",
+                "state": {
+                  "type": "tag",
+                  "state": {
+                    "sortOrder": "frequency",
+                    "useHierarchy": true
+                  }
+                },
+                "icon": "lucide-tags",
+                "title": "Tags"
+              },
+              {
+                "id": "engineering-pr",
+                "type": "leaf",
+                "state": {
+                  "type": "all-properties",
+                  "state": {
+                    "sortOrder": "frequency"
+                  }
+                },
+                "icon": "lucide-archive",
+                "title": "All properties"
+              },
+              {
+                "id": "engineering-ot",
+                "type": "leaf",
+                "state": {
+                  "type": "outline",
+                  "state": {
+                    "file": "Projects/Project Board.md",
+                    "followCursor": false
+                  }
+                },
+                "icon": "lucide-list",
+                "title": "Outline"
+              }
+            ],
+            "currentTab": 0
+          }
+        ],
         "collapsed": true,
-        "width": 260
+        "width": 296
       },
       "active": "eng-leaf-1"
     },
@@ -170,9 +416,91 @@
       "right": {
         "id": "cs-right",
         "type": "split",
-        "children": [],
+        "children": [
+          {
+            "id": "creative-split-right-tabs",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "creative-split-ks",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-studio-sidebar",
+                  "state": {}
+                },
+                "icon": "highlighter",
+                "title": "Kasturi Studio"
+              },
+              {
+                "id": "creative-split-bl",
+                "type": "leaf",
+                "state": {
+                  "type": "backlink",
+                  "state": {
+                    "file": "ML Systems/ML Systems Master Index.md",
+                    "collapseAll": false,
+                    "showSearch": false
+                  }
+                },
+                "icon": "links-coming-in",
+                "title": "Backlinks"
+              },
+              {
+                "id": "creative-split-ol",
+                "type": "leaf",
+                "state": {
+                  "type": "outgoing-link",
+                  "state": {
+                    "file": "ML Systems/ML Systems Master Index.md"
+                  }
+                },
+                "icon": "links-going-out",
+                "title": "Outgoing links"
+              },
+              {
+                "id": "creative-split-tg",
+                "type": "leaf",
+                "state": {
+                  "type": "tag",
+                  "state": {
+                    "sortOrder": "frequency",
+                    "useHierarchy": true
+                  }
+                },
+                "icon": "lucide-tags",
+                "title": "Tags"
+              },
+              {
+                "id": "creative-split-pr",
+                "type": "leaf",
+                "state": {
+                  "type": "all-properties",
+                  "state": {
+                    "sortOrder": "frequency"
+                  }
+                },
+                "icon": "lucide-archive",
+                "title": "All properties"
+              },
+              {
+                "id": "creative-split-ot",
+                "type": "leaf",
+                "state": {
+                  "type": "outline",
+                  "state": {
+                    "file": "ML Systems/ML Systems Master Index.md",
+                    "followCursor": false
+                  }
+                },
+                "icon": "lucide-list",
+                "title": "Outline"
+              }
+            ],
+            "currentTab": 0
+          }
+        ],
         "collapsed": false,
-        "width": 260
+        "width": 296
       },
       "active": "cs-leaf-1"
     },
@@ -218,9 +546,91 @@
       "right": {
         "id": "pdf-right",
         "type": "split",
-        "children": [],
-        "collapsed": true,
-        "width": 260
+        "children": [
+          {
+            "id": "pdf-reading-right-tabs",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "pdf-reading-ks",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-studio-sidebar",
+                  "state": {}
+                },
+                "icon": "highlighter",
+                "title": "Kasturi Studio"
+              },
+              {
+                "id": "pdf-reading-bl",
+                "type": "leaf",
+                "state": {
+                  "type": "backlink",
+                  "state": {
+                    "file": "Examples/Engineering Study Example.md",
+                    "collapseAll": false,
+                    "showSearch": false
+                  }
+                },
+                "icon": "links-coming-in",
+                "title": "Backlinks"
+              },
+              {
+                "id": "pdf-reading-ol",
+                "type": "leaf",
+                "state": {
+                  "type": "outgoing-link",
+                  "state": {
+                    "file": "Examples/Engineering Study Example.md"
+                  }
+                },
+                "icon": "links-going-out",
+                "title": "Outgoing links"
+              },
+              {
+                "id": "pdf-reading-tg",
+                "type": "leaf",
+                "state": {
+                  "type": "tag",
+                  "state": {
+                    "sortOrder": "frequency",
+                    "useHierarchy": true
+                  }
+                },
+                "icon": "lucide-tags",
+                "title": "Tags"
+              },
+              {
+                "id": "pdf-reading-pr",
+                "type": "leaf",
+                "state": {
+                  "type": "all-properties",
+                  "state": {
+                    "sortOrder": "frequency"
+                  }
+                },
+                "icon": "lucide-archive",
+                "title": "All properties"
+              },
+              {
+                "id": "pdf-reading-ot",
+                "type": "leaf",
+                "state": {
+                  "type": "outline",
+                  "state": {
+                    "file": "Examples/Engineering Study Example.md",
+                    "followCursor": false
+                  }
+                },
+                "icon": "lucide-list",
+                "title": "Outline"
+              }
+            ],
+            "currentTab": 0
+          }
+        ],
+        "collapsed": false,
+        "width": 296
       },
       "active": "pdf-leaf-1"
     }

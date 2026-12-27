@@ -175,15 +175,19 @@ if (comp && typeof comp.registerInterval === "function") {
 }
 
 async function openKasturiShareStudio(mode = "dual") {
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  if (plugin && typeof plugin.openSidebarTab === "function") {
+    const docked = await plugin.openSidebarTab("share", { mode });
+    if (docked) return;
+  }
   try {
     const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
     const openStudio = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
     openStudio({ mode });
     return;
   } catch (_) {}
-  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
   if (plugin && typeof plugin.openShareableModal === "function") {
-    plugin.openShareableModal({ mode });
+    await plugin.openShareableModal({ mode });
   } else {
     new Notice("Shareable Studio script not found.");
   }

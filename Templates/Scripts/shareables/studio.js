@@ -531,12 +531,23 @@ function openStudioModal(opts = {}) {
   hCopy.appendChild(hTitle);
   hCopy.appendChild(hSub);
 
+  const headActs = document.createElement("div");
+  headActs.className = "ksh-actions";
+  const wideBtn = document.createElement("button");
+  wideBtn.className = "lin-btn lib-mini-btn";
+  wideBtn.textContent = "Wide";
+  wideBtn.addEventListener("click", () => {
+    const isW = modal.classList.toggle("is-wide");
+    wideBtn.textContent = isW ? "Dock" : "Wide";
+  });
   const closeBtn = document.createElement("button");
-  closeBtn.className = "lin-btn ksh-close";
+  closeBtn.className = "lin-btn lib-mini-btn ksh-close";
   closeBtn.textContent = "Close";
   closeBtn.addEventListener("click", () => overlay.remove());
+  headActs.appendChild(wideBtn);
+  headActs.appendChild(closeBtn);
   head.appendChild(hCopy);
-  head.appendChild(closeBtn);
+  head.appendChild(headActs);
   modal.appendChild(head);
 
   const controls = document.createElement("div");
