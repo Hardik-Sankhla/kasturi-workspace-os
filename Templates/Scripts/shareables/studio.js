@@ -527,24 +527,24 @@ function openStudioModal(opts = {}) {
   hTitle.textContent = "Kasturi Shareable & GitHub Profile Studio";
   const hSub = document.createElement("div");
   hSub.className = "ksh-sub";
-  hSub.textContent = "Export crisp PNG social flex cards (16:9, 1:1, 9:16) or Dark/Light SVGs + Markdown for your GitHub profile README.md.";
+  hSub.textContent = "Export crisp PNG share cards (16:9, 1:1, 9:16) or Dark/Light SVGs + Markdown for your GitHub profile README.md.";
   hCopy.appendChild(hTitle);
   hCopy.appendChild(hSub);
 
   const headActs = document.createElement("div");
   headActs.className = "ksh-actions";
-  const wideBtn = document.createElement("button");
-  wideBtn.className = "lin-btn lib-mini-btn";
-  wideBtn.textContent = "Wide";
-  wideBtn.addEventListener("click", () => {
-    const isW = modal.classList.toggle("is-wide");
-    wideBtn.textContent = isW ? "Dock" : "Wide";
-  });
   const closeBtn = document.createElement("button");
-  closeBtn.className = "lin-btn lib-mini-btn ksh-close";
+  closeBtn.className = "lin-btn ksh-close";
   closeBtn.textContent = "Close";
-  closeBtn.addEventListener("click", () => overlay.remove());
-  headActs.appendChild(wideBtn);
+  const onEsc = (ev) => {
+    if (ev.key === "Escape") closeOverlay();
+  };
+  const closeOverlay = () => {
+    document.removeEventListener("keydown", onEsc);
+    overlay.remove();
+  };
+  document.addEventListener("keydown", onEsc);
+  closeBtn.addEventListener("click", closeOverlay);
   headActs.appendChild(closeBtn);
   head.appendChild(hCopy);
   head.appendChild(headActs);
@@ -555,7 +555,7 @@ function openStudioModal(opts = {}) {
 
   const modeSel = document.createElement("select");
   modeSel.className = "lib-sort-select";
-  for (const [k, lbl] of [["reading", "Reading Wrapped"], ["workspace", "Workspace & Code Flex"], ["dual", "Dual Reading × Build"]]) {
+  for (const [k, lbl] of [["reading", "Reading Wrapped"], ["workspace", "Workspace & Engineering"], ["dual", "Dual Reading × Build"]]) {
     const o = document.createElement("option");
     o.value = k;
     o.textContent = lbl;
@@ -754,7 +754,7 @@ function openStudioModal(opts = {}) {
   });
 
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) overlay.remove();
+    if (e.target === overlay) closeOverlay();
   });
 
   document.body.appendChild(overlay);

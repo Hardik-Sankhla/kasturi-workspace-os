@@ -191,7 +191,7 @@ async function openKasturiShareStudio(mode = "dual") {
   }
 }
 
-function buildKasturiShareButton(parent, label = "Share Card") {
+function buildKasturiShareButton(parent, label = "Share") {
   const btn = parent.createEl("button", { cls: "kasturi-share-btn" });
   btn.type = "button";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -221,7 +221,7 @@ function buildKasturiShareButton(parent, label = "Share Card") {
 }
 
 // Editorial Share button inside top-right header beside clock & timer
-const heroShareBtn = buildKasturiShareButton(hTopRow, "Share Card");
+const heroShareBtn = buildKasturiShareButton(hTopRow, "Share");
 heroShareBtn.addEventListener("click", (e) => {
   e.preventDefault();
   void openKasturiShareStudio("dual");

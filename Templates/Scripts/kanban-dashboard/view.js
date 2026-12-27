@@ -315,7 +315,7 @@ shareBtn.type = "button";
     svg.appendChild(el);
   }
   shareBtn.appendChild(svg);
-  shareBtn.createSpan({ text: "Share Sprint" });
+  shareBtn.createSpan({ text: "Share" });
 }
 shareBtn.addEventListener("click", async (e) => {
   e.preventDefault();
@@ -395,7 +395,7 @@ kpiRefs.review.subEl.textContent = "Testing / Applied / Interview";
 
 // Board Progress Strip
 const progCard = shell.createDiv({ cls: "lin-card" });
-progCard.style.marginBottom = "14px";
+progCard.style.marginBottom = "12px";
 const pt = progCard.createDiv({ cls: "lin-card-title" });
 pt.createSpan({ text: "Progress by Board" });
 const progSummaryEl = pt.createSpan({ text: "0 / 0 shipped" });

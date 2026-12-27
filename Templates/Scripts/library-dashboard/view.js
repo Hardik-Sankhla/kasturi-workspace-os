@@ -357,41 +357,30 @@ async function openOrCreateCompanionNote(item) {
 
 function createProgressRingSvg(percent) {
   const ns = "http://www.w3.org/2000/svg";
-  const size = 48;
-  const r = 18;
+  const r = 17;
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(100, Number(percent) || 0));
   const offset = c - (pct / 100) * c;
 
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 48 48");
-  svg.setAttribute("width", String(size));
-  svg.setAttribute("height", String(size));
-  svg.setAttribute("class", "lib-kpi-ring");
+  svg.setAttribute("viewBox", "0 0 44 44");
+  svg.setAttribute("class", "lin-ring-svg lib-kpi-ring");
 
   const track = document.createElementNS(ns, "circle");
-  track.setAttribute("cx", "24");
-  track.setAttribute("cy", "24");
+  track.setAttribute("cx", "22");
+  track.setAttribute("cy", "22");
   track.setAttribute("r", String(r));
-  track.setAttribute("class", "lib-kpi-ring-track");
+  track.setAttribute("class", "lin-ring-bg");
   svg.appendChild(track);
 
   const prog = document.createElementNS(ns, "circle");
-  prog.setAttribute("cx", "24");
-  prog.setAttribute("cy", "24");
+  prog.setAttribute("cx", "22");
+  prog.setAttribute("cy", "22");
   prog.setAttribute("r", String(r));
-  prog.setAttribute("class", "lib-kpi-ring-fill");
-  prog.setAttribute("stroke-dasharray", c.toFixed(2));
-  prog.setAttribute("stroke-dashoffset", offset.toFixed(2));
+  prog.setAttribute("class", "lin-ring-fg");
+  prog.setAttribute("stroke-dasharray", c.toFixed(1));
+  prog.setAttribute("stroke-dashoffset", offset.toFixed(1));
   svg.appendChild(prog);
-
-  const txt = document.createElementNS(ns, "text");
-  txt.setAttribute("x", "24");
-  txt.setAttribute("y", "27");
-  txt.setAttribute("text-anchor", "middle");
-  txt.setAttribute("class", "lib-kpi-ring-text");
-  txt.textContent = pct + "%";
-  svg.appendChild(txt);
 
   return svg;
 }
@@ -481,16 +470,19 @@ const shell = root.createDiv({ cls: "lin-dash-root lib-dash-root" });
 
 const header = shell.createDiv({ cls: "lin-header" });
 const hLeft = header.createDiv();
-hLeft.createEl("h1", { text: "Personal Library & Research OS" });
-const subtitleEl = hLeft.createEl("div", {
-  cls: "lin-subtitle",
-  text: "Offline PDF Library · Structured Observations · Deliverables & Social Shareables",
+const sl = hLeft.createDiv({ cls: "lin-status-line" });
+sl.createSpan({ cls: "lin-dot" });
+sl.createSpan({ text: "PERSONAL LIBRARY & RESEARCH OS" });
+hLeft.createDiv({ cls: "lin-greeting", text: "Library Dashboard" });
+const subtitleEl = hLeft.createDiv({
+  cls: "lin-date",
+  text: "Offline PDF Library · Structured Observations · Deliverables & Shareables",
 });
 const hRightWrap = header.createDiv({ cls: "lin-header-right" });
 const hRight = hRightWrap.createDiv({ cls: "lin-badge" });
 const badgeText = hRight.createSpan({ text: "Initializing..." });
 
-function buildKasturiShareButton(parent, label = "Share Reading") {
+function buildKasturiShareButton(parent, label = "Share") {
   const btn = parent.createEl("button", { cls: "kasturi-share-btn" });
   btn.type = "button";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -519,7 +511,7 @@ function buildKasturiShareButton(parent, label = "Share Reading") {
   return btn;
 }
 
-const libHeroShare = buildKasturiShareButton(hRightWrap, "Share Reading");
+const libHeroShare = buildKasturiShareButton(hRightWrap, "Share");
 libHeroShare.addEventListener("click", (e) => {
   e.preventDefault();
   void openShareStudio({ mode: "reading" });
@@ -559,24 +551,6 @@ const actionSpecs = [
   {
     label: "Tracker (.base)",
     onClick: () => app.workspace.openLinkText("Library/Library Tracker.base", "", false),
-  },
-  {
-    label: "Dock Right ⇥",
-    onClick: async () => {
-      const plugin = getPlugin();
-      if (!plugin || typeof plugin.openSidebarTab !== "function") {
-        new Notice("Reload Kasturi Research & PDF Studio (Ctrl+R) to dock in the right sidebar.");
-        return;
-      }
-      await plugin.openSidebarTab("library");
-      const curPath = dv.current()?.file?.path;
-      const rootLeaves = [];
-      app.workspace.iterateRootLeaves?.((leaf) => rootLeaves.push(leaf));
-      if (rootLeaves.length > 1) {
-        const selfLeaf = rootLeaves.find((l) => l.view?.file?.path === curPath);
-        if (selfLeaf && typeof selfLeaf.detach === "function") selfLeaf.detach();
-      }
-    },
   },
 ];
 
@@ -642,16 +616,17 @@ function renderKpis(items) {
     : 0;
 
   const k1 = kpiContainer.createDiv({ cls: "lin-kpi accent" });
-  k1.createEl("div", { cls: "lin-kpi-label", text: "Active" });
+  k1.createDiv({ cls: "lin-kpi-head" }).createSpan({ text: "Active" });
   k1.createEl("div", { cls: "lin-kpi-val", text: String(readingItems.length) });
   k1.createEl("div", {
     cls: "lin-kpi-sub",
     text: items.length + " in library" + (dormantCount > 0 ? " · " + dormantCount + " dormant" : ""),
   });
 
-  const k2 = kpiContainer.createDiv({ cls: "lin-kpi lib-kpi-ring-card" });
-  const k2Text = k2.createDiv({ cls: "lib-kpi-ring-copy" });
-  k2Text.createEl("div", { cls: "lin-kpi-label", text: "Progress" });
+  const k2 = kpiContainer.createDiv({ cls: "lin-kpi" });
+  k2.createDiv({ cls: "lin-kpi-head" }).createSpan({ text: "Progress" });
+  const k2Row = k2.createDiv({ cls: "lin-kpi-ring-row" });
+  const k2Text = k2Row.createDiv({ cls: "lib-kpi-ring-copy" });
   k2Text.createEl("div", { cls: "lin-kpi-val", text: avgPct + "%" });
   const k2Bar = k2Text.createDiv({ cls: "lin-progress-track lib-kpi-compact-bar" });
   k2Bar.createDiv({ cls: "lin-progress-fill" }).style.width = avgPct + "%";
@@ -659,10 +634,10 @@ function renderKpis(items) {
     cls: "lin-kpi-sub",
     text: totalPagesRead + "p · " + completedItems.length + " done",
   });
-  k2.appendChild(createProgressRingSvg(avgPct));
+  k2Row.appendChild(createProgressRingSvg(avgPct));
 
   const k3 = kpiContainer.createDiv({ cls: "lin-kpi" });
-  k3.createEl("div", { cls: "lin-kpi-label", text: "Highlights" });
+  k3.createDiv({ cls: "lin-kpi-head" }).createSpan({ text: "Highlights" });
   k3.createEl("div", { cls: "lin-kpi-val", text: String(totalAnnotations) });
   k3.createEl("div", {
     cls: "lin-kpi-sub",
@@ -670,7 +645,7 @@ function renderKpis(items) {
   });
 
   const k4 = kpiContainer.createDiv({ cls: "lin-kpi" });
-  k4.createEl("div", { cls: "lin-kpi-label", text: "Study Time" });
+  k4.createDiv({ cls: "lin-kpi-head" }).createSpan({ text: "Study Time" });
   k4.createEl("div", { cls: "lin-kpi-val", text: formatDuration(totalMinutes) });
   k4.createEl("div", {
     cls: "lin-kpi-sub",
@@ -785,9 +760,8 @@ function renderInsightsAndDeliverables(items) {
 function renderContinueReading(items) {
   continueContainer.empty();
   const card = continueContainer.createDiv({ cls: "lin-card" });
-  const head = card.createDiv({ cls: "lin-card-head" });
-  const titleWrap = head.createDiv({ cls: "lin-card-title" });
-  titleWrap.createSpan({ text: "Continue Reading" });
+  const head = card.createDiv({ cls: "lin-card-title" });
+  head.createSpan({ text: "Continue Reading" });
   const candidates = sortItems(
     items.filter((i) => i.status === "reading" || (i.lastReadAt > 0 && i.status !== "archived" && i.status !== "completed")),
     "recent"
