@@ -532,6 +532,24 @@ const actionSpecs = [
     label: "Share Reading Wrapped ✨",
     onClick: () => void openShareStudio({ mode: "reading" }),
   },
+  {
+    label: "Dock Library in Right Window ⇥",
+    onClick: async () => {
+      const plugin = getPlugin();
+      if (!plugin || typeof plugin.openSidebarTab !== "function") {
+        new Notice("Reload Kasturi Research & PDF Studio (Ctrl+R) to dock in the right sidebar.");
+        return;
+      }
+      await plugin.openSidebarTab("library");
+      const curPath = dv.current()?.file?.path;
+      const rootLeaves = [];
+      app.workspace.iterateRootLeaves?.((leaf) => rootLeaves.push(leaf));
+      if (rootLeaves.length > 1) {
+        const selfLeaf = rootLeaves.find((l) => l.view?.file?.path === curPath);
+        if (selfLeaf && typeof selfLeaf.detach === "function") selfLeaf.detach();
+      }
+    },
+  },
 ];
 
 for (const spec of actionSpecs) {
