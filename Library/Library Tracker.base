@@ -6,37 +6,37 @@ views:
     name: All Books & Papers
     order:
       - file.name
-      - note.author
-      - note.status
-      - note.current-page
-      - note.total-pages
-      - note.progress
-      - note.highlights-count
-      - note.reading-minutes
-      - note.last-read
-      - note.rating
+      - author
+      - status
+      - current-page
+      - total-pages
+      - progress
+      - highlights-count
+      - reading-minutes
+      - last-read
+      - rating
   - type: table
     name: Currently Reading
     filters:
       and:
-        - 'note.status == "reading"'
+        - note.status == "reading"
     order:
       - file.name
-      - note.author
-      - note.progress
-      - note.current-page
-      - note.total-pages
-      - note.highlights-count
-      - note.last-read
+      - author
+      - progress
+      - current-page
+      - total-pages
+      - highlights-count
+      - last-read
   - type: table
     name: Completed
     filters:
       and:
-        - 'note.status == "completed"'
+        - note.status == "completed"
     order:
       - file.name
-      - note.author
-      - note.rating
-      - note.highlights-count
-      - note.reading-minutes
-      - note.last-read
+      - author
+      - rating
+      - highlights-count
+      - reading-minutes
+      - last-read

@@ -174,6 +174,21 @@ if (comp && typeof comp.registerInterval === "function") {
   comp.register(() => window.clearInterval(timerId));
 }
 
+async function openKasturiShareStudio(mode = "dual") {
+  try {
+    const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
+    const openStudio = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
+    openStudio({ mode });
+    return;
+  } catch (_) {}
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  if (plugin && typeof plugin.openShareableModal === "function") {
+    plugin.openShareableModal({ mode });
+  } else {
+    new Notice("Shareable Studio script not found.");
+  }
+}
+
 // === 2. Interactive Action Bar ===
 const actions = shell.createDiv({ cls: "lin-actions" });
 const btns = [
@@ -186,12 +201,14 @@ const btns = [
   { label: "Career", path: "Career & Jobs/Career Dashboard.md" },
   { label: "Library", path: "Library/Library Dashboard.md" },
   { label: "Showcase", path: "Notebook Showcase.md" },
+  { label: "Share Flex Card ✨", onClick: () => void openKasturiShareStudio("dual") },
 ];
 for (const b of btns) {
   const el = actions.createEl("button", { cls: b.primary ? "lin-btn primary" : "lin-btn", text: b.label });
   el.addEventListener("click", (e) => {
     e.preventDefault();
-    if (b.cmd) app.commands.executeCommandById(b.cmd);
+    if (b.onClick) b.onClick();
+    else if (b.cmd) app.commands.executeCommandById(b.cmd);
     else if (b.path) app.workspace.openLinkText(b.path, "", false);
   });
 }
@@ -829,11 +846,21 @@ for (const h of hubs) {
   });
 }
 
-// === 7b. Live Continue Reading Card (Updated In-Place) ===
+// === 7b. Live Continue Reading & Research Card (Updated In-Place) ===
 const readCard = shell.createDiv({ cls: "lin-card lib-home-card" });
 const readHead = readCard.createDiv({ cls: "lin-card-title" });
-readHead.createSpan({ text: "Continue Reading" });
-const readHeadRight = readHead.createEl("button", {
+readHead.createSpan({ text: "Continue Reading & Research" });
+const readActions = readHead.createDiv({ cls: "lib-card-actions" });
+const readObsBadge = readActions.createEl("span", { cls: "lin-tag purple", text: "0 observations" });
+const readShareBtn = readActions.createEl("button", {
+  cls: "lin-btn lib-mini-btn",
+  text: "Share Wrapped ✨",
+});
+readShareBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  void openKasturiShareStudio("reading");
+});
+const readHeadRight = readActions.createEl("button", {
   cls: "lin-btn lib-mini-btn",
   text: "Open Library →",
 });
@@ -905,6 +932,12 @@ function collectContinueReadingItems() {
 
 function renderContinueReading() {
   readBody.empty();
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  if (plugin && typeof plugin.getLibrarySummary === "function") {
+    const summary = plugin.getLibrarySummary() || [];
+    const totalObs = summary.reduce((s, it) => s + (it.annotationsCount || 0), 0);
+    readObsBadge.textContent = `${totalObs} highlight${totalObs === 1 ? "" : "s"}`;
+  }
   const items = collectContinueReadingItems();
   if (!items.length) {
     readBody.createEl("div", {

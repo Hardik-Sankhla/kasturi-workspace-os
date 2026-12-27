@@ -7,7 +7,12 @@
 **Kasturi 🌸 — Official Obsidian Theme** *(Pre-Wired Reference Vault)*  
 Made with ❤️ &amp; 🌸 by **[Hardik Sankhla](https://github.com/Hardik-Sankhla)** (https://github.com/Hardik-Sankhla) · [MIT License](./LICENSE)
 
-A cohesive Obsidian engineering, study, and deep-reading workspace built on the **[Kasturi](https://github.com/Hardik-Sankhla/obsidian-kasturi)** theme and **[Kasturi PDF Studio](https://github.com/Hardik-Sankhla/kasturi-pdf-studio)**.
+A cohesive Obsidian engineering, research, and deep-reading workspace built on the **[Kasturi](https://github.com/Hardik-Sankhla/obsidian-kasturi)** theme and **[Kasturi Research & PDF Studio](https://github.com/Hardik-Sankhla/kasturi-pdf-studio)** (`kasturi-pdf-studio`).
+
+### What's Inside v1.1.0
+- **Bento & Kanban Productivity Dashboards:** Interactive task tracking, dual terminals, 12-week heatmap, calendar, and drag-and-drop Kanban across 5 boards.
+- **Personal Library & Research OS ([`Library/Library Dashboard.md`](./Library/Library%20Dashboard.md)):** Offline PDF reading progress + auto-resume, structured research observations (`Claim`, `Evidence`, `Method`, `Question`, `Limitation`), two-way fenced Companion Notes, `.base` tracker (`Library/Library Tracker.base`), and 1-click **Synthesis Matrix**, **Flashcards**, and **Annotated Bibliography** exporters.
+- **Social Shareables & GitHub Profile Studio:** Render high-res PNG Reading Wrapped & Workspace Flex cards (`16:9`, `1:1`, `9:16`) plus copy-ready Dark/Light GitHub `{profile}/README.md` SVGs directly from any dashboard.
 
 ---
 

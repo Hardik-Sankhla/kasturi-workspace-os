@@ -302,6 +302,18 @@ for (const b of boards) {
 }
 
 const hideDoneBtn = actions.createEl("button", { cls: "lin-btn", text: "Hide Done" });
+const shareBtn = actions.createEl("button", { cls: "lin-btn", text: "Share Sprint Card ✨" });
+shareBtn.addEventListener("click", async (e) => {
+  e.preventDefault();
+  try {
+    const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
+    const openStudio = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
+    const { totalCards, totalDone } = parseBoardsFromCache();
+    openStudio({ mode: "workspace", tasksDone: totalDone, tasksTotal: totalCards });
+  } catch (err) {
+    new Notice("Unable to open Shareable Studio: " + err.message);
+  }
+});
 const homeBtn = actions.createEl("button", { cls: "lin-btn", text: "Main Dashboard" });
 homeBtn.addEventListener("click", (e) => {
   e.preventDefault();

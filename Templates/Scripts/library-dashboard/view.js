@@ -1,7 +1,6 @@
-// Kasturi Personal Library & Reading OS Dashboard (DataviewJS)
-// Clean-room MIT implementation powered by Kasturi PDF Studio + Dataview
+// Kasturi Personal Library & Research OS Dashboard (DataviewJS)
+// Clean-room MIT implementation powered by Kasturi Research & PDF Studio + Dataview
 
-// Enforce Reading View to match Workspace OS dashboards
 (() => {
   const currentPath = dv.current()?.file?.path;
   if (!currentPath) return;
@@ -28,6 +27,15 @@ const COVER_PALETTE = [
   "#94e2d5",
   "#f38ba8",
   "#f9e2af",
+];
+
+const OBS_SPECS = [
+  { id: "claim", label: "Claims", color: "#f5e0dc" },
+  { id: "evidence", label: "Evidence", color: "#8ce99a" },
+  { id: "method", label: "Methods", color: "#74c0fc" },
+  { id: "question", label: "Questions", color: "#ffe066" },
+  { id: "limitation", label: "Limitations", color: "#ff8787" },
+  { id: "note", label: "Notes", color: "#a69b9f" },
 ];
 
 const STATUS_LABELS = {
@@ -117,11 +125,27 @@ function getPlugin() {
   return app?.plugins?.plugins?.["kasturi-pdf-studio"] || null;
 }
 
+async function openShareStudio(opts = {}) {
+  try {
+    const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
+    const openModal = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
+    openModal(opts);
+    return;
+  } catch (err) {
+    console.warn("Share studio script fallback:", err);
+  }
+  const plugin = getPlugin();
+  if (plugin && typeof plugin.openShareableModal === "function") {
+    plugin.openShareableModal(opts);
+    return;
+  }
+  new Notice("Shareables Studio script not found.");
+}
+
 function collectLibraryItems() {
   const plugin = getPlugin();
   const byKey = new Map();
 
-  // 1. Live plugin library entries (PDF Store + Annotations)
   if (plugin && typeof plugin.getLibrarySummary === "function") {
     const pluginItems = plugin.getLibrarySummary() || [];
     for (const entry of pluginItems) {
@@ -139,6 +163,7 @@ function collectLibraryItems() {
         path: entry.path,
         title: entry.title || stripExt(entry.path.split("/").pop()),
         author: entry.author || "",
+        year: entry.year || "",
         status,
         currentPage,
         totalPages,
@@ -151,13 +176,13 @@ function collectLibraryItems() {
         notePath: entry.notePath || "",
         annotationsCount: Number(entry.annotationsCount) || 0,
         notesCount: Number(entry.notesCount) || 0,
+        observationsBreakdown: entry.observationsBreakdown || { note: 0, claim: 0, evidence: 0, method: 0, question: 0, limitation: 0 },
         tags: Array.isArray(entry.tags) ? entry.tags.slice() : [],
         sourceType: "pdf",
       });
     }
   }
 
-  // 2. Dataview companion/manual book notes with library-target
   try {
     const pages = dv.pages('""');
     for (const p of pages) {
@@ -182,6 +207,7 @@ function collectLibraryItems() {
         if (!existing.notePath) existing.notePath = p.file.path;
         if (p.title) existing.title = String(p.title);
         if (p.author && !existing.author) existing.author = String(p.author);
+        if (p.year && !existing.year) existing.year = String(p.year);
         if (p.status) existing.status = noteStatus;
         if (noteRating > existing.rating) existing.rating = noteRating;
         if (noteTotal > existing.totalPages) existing.totalPages = noteTotal;
@@ -206,6 +232,7 @@ function collectLibraryItems() {
           path: targetPath || p.file.path,
           title,
           author: p.author ? String(p.author) : "",
+          year: p.year ? String(p.year) : "",
           status: noteStatus,
           currentPage,
           totalPages,
@@ -218,6 +245,7 @@ function collectLibraryItems() {
           notePath: p.file.path,
           annotationsCount: noteHighlights,
           notesCount: 0,
+          observationsBreakdown: { note: noteHighlights, claim: Number(p["claims-count"]) || 0, evidence: 0, method: 0, question: 0, limitation: 0 },
           tags: tags.filter((t) => t !== "library" && t !== "reading"),
           sourceType: targetPath && targetPath.toLowerCase().endsWith(".pdf") ? "pdf" : "note",
         });
@@ -227,7 +255,6 @@ function collectLibraryItems() {
     console.warn("Library dashboard Dataview scan error:", err);
   }
 
-  // 3. Vault PDF discovery fallback for untracked PDFs
   try {
     const pdfFiles = (app?.vault?.getFiles?.() || []).filter((f) => String(f.extension || "").toLowerCase() === "pdf");
     for (const f of pdfFiles) {
@@ -237,6 +264,7 @@ function collectLibraryItems() {
         path: f.path,
         title: stripExt(f.basename || f.name),
         author: "",
+        year: "",
         status: "to-read",
         currentPage: 1,
         totalPages: 0,
@@ -249,6 +277,7 @@ function collectLibraryItems() {
         notePath: "",
         annotationsCount: 0,
         notesCount: 0,
+        observationsBreakdown: { note: 0, claim: 0, evidence: 0, method: 0, question: 0, limitation: 0 },
         tags: [],
         sourceType: "pdf",
       });
@@ -299,6 +328,7 @@ async function openOrCreateCompanionNote(item) {
       'library-target: "[[' + item.path + ']]"',
       'title: "' + safeTitle.replace(/"/g, '\\"') + '"',
       'author: "' + String(item.author || "").replace(/"/g, '\\"') + '"',
+      'year: "' + String(item.year || "").replace(/"/g, '\\"') + '"',
       "status: " + (item.status || "reading"),
       "current-page: " + (item.currentPage || 1),
       "total-pages: " + (item.totalPages || 0),
@@ -385,7 +415,7 @@ async function createQuickBookNotePrompt(shell) {
   const titleIn = row.createEl("input", {
     type: "text",
     cls: "lib-input",
-    placeholder: "Book or Paper Title (e.g. Designing Data-Intensive Applications)",
+    placeholder: "Book or Paper Title (e.g. Attention Is All You Need)",
   });
   const authorIn = row.createEl("input", {
     type: "text",
@@ -437,7 +467,6 @@ function sortItems(items, mode) {
     if (mode === "progress") return b.percentComplete - a.percentComplete || b.lastReadAt - a.lastReadAt;
     if (mode === "highlights") return b.annotationsCount - a.annotationsCount || b.lastReadAt - a.lastReadAt;
     if (mode === "title") return a.title.localeCompare(b.title);
-    // "recent": reading items first, then most recently read/modified
     const aActive = a.status === "reading" ? 1 : 0;
     const bActive = b.status === "reading" ? 1 : 0;
     if (aActive !== bActive) return bActive - aActive;
@@ -450,18 +479,17 @@ function sortItems(items, mode) {
 root.empty();
 const shell = root.createDiv({ cls: "lin-dash-root lib-dash-root" });
 
-// Header
 const header = shell.createDiv({ cls: "lin-header" });
 const hLeft = header.createDiv();
-hLeft.createEl("h1", { text: "Personal Library & Reading OS" });
+hLeft.createEl("h1", { text: "Personal Library & Research OS" });
 const subtitleEl = hLeft.createEl("div", {
   cls: "lin-subtitle",
-  text: "Offline PDF Library · Two-Way Companion Notes · Reading Telemetry",
+  text: "Offline PDF Library · Structured Observations · Deliverables & Social Shareables",
 });
 const hRight = header.createDiv({ cls: "lin-badge" });
 const badgeText = hRight.createSpan({ text: "Initializing..." });
 
-// Action Bar
+// Primary Navigation & Creation Actions
 const actions = shell.createDiv({ cls: "lin-actions" });
 const actionSpecs = [
   {
@@ -474,10 +502,10 @@ const actionSpecs = [
     onClick: () => createQuickBookNotePrompt(shell),
   },
   {
-    label: "Search All Highlights",
+    label: "Search Highlights & @Claims",
     onClick: () => {
       const ok = app.commands.executeCommandById("kasturi-pdf-studio:search-all-highlights");
-      if (!ok) new Notice("Enable Kasturi PDF Studio to search indexed highlights.");
+      if (!ok) new Notice("Enable Kasturi Research & PDF Studio to search indexed highlights.");
     },
   },
   {
@@ -496,6 +524,10 @@ const actionSpecs = [
     label: "Library Tracker (.base)",
     onClick: () => app.workspace.openLinkText("Library/Library Tracker.base", "", false),
   },
+  {
+    label: "Share Reading Wrapped ✨",
+    onClick: () => void openShareStudio({ mode: "reading" }),
+  },
 ];
 
 for (const spec of actionSpecs) {
@@ -510,10 +542,10 @@ for (const spec of actionSpecs) {
 }
 
 const kpiContainer = shell.createDiv({ cls: "lin-kpi-grid lib-kpi-grid" });
+const obsAndDeliverablesRow = shell.createDiv({ cls: "lin-grid-2 lib-insights-row" });
 const continueContainer = shell.createDiv({ cls: "lib-continue-section" });
 const shelfSection = shell.createDiv({ cls: "lib-shelf-section" });
 
-// Shelf Controls Header (kept mounted so search input preserves cursor focus)
 const shelfControls = shelfSection.createDiv({ cls: "lin-card lib-controls-card" });
 const tabsRow = shelfControls.createDiv({ cls: "lib-filter-tabs" });
 const controlsRight = shelfControls.createDiv({ cls: "lib-controls-right" });
@@ -562,7 +594,6 @@ function renderKpis(items) {
     ? Math.round(trackedForPct.reduce((s, i) => s + i.percentComplete, 0) / trackedForPct.length)
     : 0;
 
-  // KPI 1: Active Books & Papers
   const k1 = kpiContainer.createDiv({ cls: "lin-kpi accent" });
   k1.createEl("div", { cls: "lin-kpi-label", text: "Active Reading" });
   k1.createEl("div", { cls: "lin-kpi-val", text: String(readingItems.length) });
@@ -571,7 +602,6 @@ function renderKpis(items) {
     text: items.length + " total in library" + (dormantCount > 0 ? " · " + dormantCount + " dormant" : ""),
   });
 
-  // KPI 2: Overall Completion with SVG Ring
   const k2 = kpiContainer.createDiv({ cls: "lin-kpi lib-kpi-ring-card" });
   const k2Text = k2.createDiv({ cls: "lib-kpi-ring-copy" });
   k2Text.createEl("div", { cls: "lin-kpi-label", text: "Reading Progress" });
@@ -582,27 +612,129 @@ function renderKpis(items) {
   });
   k2.appendChild(createProgressRingSvg(avgPct));
 
-  // KPI 3: Total Highlights & Notes
   const k3 = kpiContainer.createDiv({ cls: "lin-kpi" });
   k3.createEl("div", { cls: "lin-kpi-label", text: "Highlights & Notes" });
   k3.createEl("div", { cls: "lin-kpi-val", text: String(totalAnnotations) });
   k3.createEl("div", {
     cls: "lin-kpi-sub",
-    text: totalNotes + " inline notes synced to Markdown",
+    text: totalNotes + " annotations synced to Markdown",
   });
 
-  // KPI 4: Offline Reading Time
   const k4 = kpiContainer.createDiv({ cls: "lin-kpi" });
   k4.createEl("div", { cls: "lin-kpi-label", text: "Offline Study Time" });
   k4.createEl("div", { cls: "lin-kpi-val", text: formatDuration(totalMinutes) });
   k4.createEl("div", {
     cls: "lin-kpi-sub",
-    text: completedItems.length + " finished · " + (getPlugin() ? "Live Studio active" : "Note index mode"),
+    text: completedItems.length + " finished · " + (getPlugin() ? "Research Studio active" : "Note index mode"),
   });
 
   subtitleEl.textContent =
     readingItems.length + " active · " + items.length + " indexed works · " + totalAnnotations + " highlights captured";
   badgeText.textContent = items.length + " Library Items";
+}
+
+function renderInsightsAndDeliverables(items) {
+  obsAndDeliverablesRow.empty();
+  const plugin = getPlugin();
+
+  // Left card: Research Observations & Milestones
+  const obsCard = obsAndDeliverablesRow.createDiv({ cls: "lin-card" });
+  const obsHead = obsCard.createDiv({ cls: "lin-card-title" });
+  obsHead.createSpan({ text: "Research Observations & Milestones" });
+  const shareMini = obsHead.createEl("button", { cls: "lin-btn primary lib-mini-btn", text: "Share Milestones →" });
+  shareMini.addEventListener("click", (e) => {
+    e.preventDefault();
+    void openShareStudio({ mode: "reading" });
+  });
+
+  const obsCounts = { claim: 0, evidence: 0, method: 0, question: 0, limitation: 0, note: 0 };
+  for (const it of items) {
+    for (const [k, v] of Object.entries(it.observationsBreakdown || {})) {
+      obsCounts[k] = (obsCounts[k] || 0) + (v || 0);
+    }
+  }
+
+  const obsGrid = obsCard.createDiv({ cls: "lib-obs-grid" });
+  for (const spec of OBS_SPECS) {
+    const pill = obsGrid.createDiv({ cls: "lib-obs-stat" });
+    pill.style.setProperty("--lib-obs-color", spec.color);
+    pill.createSpan({ cls: "lib-obs-label", text: spec.label });
+    pill.createSpan({ cls: "lib-obs-val", text: String(obsCounts[spec.id] || 0) });
+  }
+
+  const totalHighlights = items.reduce((s, i) => s + (i.annotationsCount || 0), 0);
+  const completedCount = items.filter((i) => i.status === "completed").length;
+  const totalMinutes = items.reduce((s, i) => s + (i.readingTimeMinutes || 0), 0);
+  const researchCount = obsCounts.claim + obsCounts.evidence + obsCounts.method + obsCounts.question + obsCounts.limitation;
+  const badges = [];
+  if (totalHighlights >= 1) badges.push("First Highlight");
+  if (researchCount >= 5) badges.push("Research Synthesizer");
+  if (totalMinutes >= 60) badges.push("1h+ Deep Focus");
+  if (completedCount >= 1) badges.push("Book Finisher");
+  if (!badges.length) badges.push("Highlight a PDF to unlock milestones");
+
+  const msWrap = obsCard.createDiv({ cls: "lib-milestones-row" });
+  for (const b of badges) {
+    msWrap.createEl("span", { cls: "lin-tag amber", text: "★ " + b });
+  }
+
+  // Right card: 1-Click Research Deliverable Exporters
+  const delivCard = obsAndDeliverablesRow.createDiv({ cls: "lin-card" });
+  const delivHead = delivCard.createDiv({ cls: "lin-card-title" });
+  delivHead.createSpan({ text: "Deliverable Exporters & GitHub" });
+  delivHead.createSpan({ cls: "lin-tag purple", text: "1-Click .md / SVG" });
+
+  const delivBody = delivCard.createDiv({ cls: "lib-deliverables-grid" });
+  const exporters = [
+    {
+      title: "Literature Synthesis Matrix",
+      desc: "Compares sources by Claim, Method, Results, Limitations & Questions.",
+      btn: "Export Matrix (.md)",
+      run: async () => {
+        if (plugin && typeof plugin.exportSynthesisMatrix === "function") {
+          await plugin.exportSynthesisMatrix();
+        } else {
+          new Notice("Enable Kasturi Research & PDF Studio to generate the Synthesis Matrix.");
+        }
+      },
+    },
+    {
+      title: "Study & Exam Flashcards Pack",
+      desc: "Turns #definition, #question, #thesis & Claims into collapsible <details> cards.",
+      btn: "Export Flashcards (.md)",
+      run: async () => {
+        if (plugin && typeof plugin.exportStudyFlashcards === "function") {
+          await plugin.exportStudyFlashcards();
+        } else {
+          new Notice("Enable Kasturi Research & PDF Studio to generate Flashcards.");
+        }
+      },
+    },
+    {
+      title: "Annotated Bibliography Dossier",
+      desc: "Citation-ready quote pack grouped by book/paper with [[file#page=N]] links.",
+      btn: "Export Bibliography (.md)",
+      run: async () => {
+        if (plugin && typeof plugin.exportAnnotatedBibliography === "function") {
+          await plugin.exportAnnotatedBibliography();
+        } else {
+          new Notice("Enable Kasturi Research & PDF Studio to generate Annotated Bibliography.");
+        }
+      },
+    },
+  ];
+
+  for (const ex of exporters) {
+    const row = delivBody.createDiv({ cls: "lib-deliverable-row" });
+    const info = row.createDiv({ cls: "lib-deliverable-info" });
+    info.createEl("div", { cls: "lib-deliverable-title", text: ex.title });
+    info.createEl("div", { cls: "lib-deliverable-desc", text: ex.desc });
+    const b = row.createEl("button", { cls: "lin-btn lib-mini-btn", text: ex.btn });
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      void ex.run();
+    });
+  }
 }
 
 function renderContinueReading(items) {
@@ -811,6 +943,7 @@ function renderShelfGrid() {
 function renderDynamicSections() {
   cachedItems = collectLibraryItems();
   renderKpis(cachedItems);
+  renderInsightsAndDeliverables(cachedItems);
   renderContinueReading(cachedItems);
   renderFilterTabs(cachedItems);
   renderShelfGrid();
