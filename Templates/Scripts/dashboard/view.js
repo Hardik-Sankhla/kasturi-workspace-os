@@ -85,8 +85,10 @@ const greetEl = hLeft.createDiv({ cls: "lin-greeting" });
 const dateEl = hLeft.createDiv({ cls: "lin-date" });
 
 const hRight = header.createDiv({ cls: "lin-clock-wrap" });
-const clockEl = hRight.createDiv({ cls: "lin-clock" });
-hRight.createDiv({ cls: "lin-clock-sub", text: "LOCAL TIME" });
+const hTopRow = hRight.createDiv({ cls: "lin-header-top-row" });
+const clockBox = hTopRow.createDiv({ cls: "lin-clock-box" });
+const clockEl = clockBox.createDiv({ cls: "lin-clock" });
+clockBox.createDiv({ cls: "lin-clock-sub", text: "LOCAL TIME" });
 
 const focusBar = hRight.createDiv({ cls: "lin-focus-bar" });
 const focusInput = focusBar.createEl("input", { cls: "lin-focus-input", type: "text", value: "25:00" });
@@ -208,28 +210,31 @@ function buildKasturiFlexButton(parent, label = "Flex", compact = false) {
   return btn;
 }
 
-// === 2. Interactive Action Bar ===
+// Primary Cherry Blossom "Flex" inside top-right header beside clock & timer
+const heroFlexBtn = buildKasturiFlexButton(hTopRow, "Flex");
+heroFlexBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  void openKasturiShareStudio("dual");
+});
+
+// === 2. Sleek Single-Row Navigation Strip ===
 const actions = shell.createDiv({ cls: "lin-actions" });
 const btns = [
-  { label: "+ Today's Dev Log", primary: true, cmd: "daily-notes" },
-  { label: "+ Quick Capture", cmd: "quickadd:choice:quick-capture-inbox" },
-  { label: "Search Vault", cmd: "global-search:open" },
+  { label: "+ Dev Log", primary: true, cmd: "daily-notes" },
+  { label: "+ Capture", cmd: "quickadd:choice:quick-capture-inbox" },
+  { label: "Search", cmd: "global-search:open" },
+  { label: "Library", path: "Library Dashboard.md" },
   { label: "Kanban", path: "Kanban Dashboard.md" },
   { label: "ML Systems", path: "ML Systems Dashboard.md" },
   { label: "Engineering", path: "Engineering Dashboard.md" },
   { label: "Career", path: "Career Dashboard.md" },
-  { label: "Library", path: "Library Dashboard.md" },
   { label: "Showcase", path: "Notebook Showcase.md" },
-  { label: "Flex", flex: true, onClick: () => void openKasturiShareStudio("dual") },
 ];
 for (const b of btns) {
-  const el = b.flex
-    ? buildKasturiFlexButton(actions, b.label)
-    : actions.createEl("button", { cls: b.primary ? "lin-btn primary" : "lin-btn", text: b.label });
+  const el = actions.createEl("button", { cls: b.primary ? "lin-btn primary" : "lin-btn", text: b.label });
   el.addEventListener("click", (e) => {
     e.preventDefault();
-    if (b.onClick) b.onClick();
-    else if (b.cmd) app.commands.executeCommandById(b.cmd);
+    if (b.cmd) app.commands.executeCommandById(b.cmd);
     else if (b.path) app.workspace.openLinkText(b.path, "", false);
   });
 }
@@ -523,6 +528,22 @@ const kpiRefs = {
 kpiRefs.ml.subEl.textContent = "Chapters, builds & trackers";
 kpiRefs.proj.subEl.textContent = "Atlas & active ideas";
 
+// === 4b. Live Continue Reading Strip Directly Below KPI Row ===
+const readCard = shell.createDiv({ cls: "lin-card lib-home-card" });
+const readHead = readCard.createDiv({ cls: "lin-card-title" });
+readHead.createSpan({ text: "Continue Reading & Research" });
+const readActions = readHead.createDiv({ cls: "lib-card-actions" });
+const readObsBadge = readActions.createEl("span", { cls: "lin-tag purple", text: "0 observations" });
+const readHeadRight = readActions.createEl("button", {
+  cls: "lin-btn lib-mini-btn",
+  text: "Open Library →",
+});
+readHeadRight.addEventListener("click", (e) => {
+  e.preventDefault();
+  app.workspace.openLinkText("Library Dashboard.md", "", false);
+});
+const readBody = readCard.createDiv({ cls: "lib-home-shelf" });
+
 // === 5. Row 1: Interactive Tasks Window & Quick Notes (Persistent Forms + Atomic List Updates) ===
 const workGrid = shell.createDiv({ cls: "lin-grid-2" });
 
@@ -537,7 +558,7 @@ taskOpen.addEventListener("click", (e) => {
 });
 
 const taskForm = taskCard.createDiv({ cls: "lin-task-form" });
-const taskInput = taskForm.createEl("input", { cls: "lin-qn-input", type: "text", placeholder: "Add a task and press Enter..." });
+const taskInput = taskForm.createEl("input", { cls: "lin-qn-input", type: "text", placeholder: "Add a task..." });
 const taskDateInput = taskForm.createEl("input", { cls: "lin-task-date", type: "date" });
 const taskAddBtn = taskForm.createEl("button", { cls: "lin-btn primary", text: "Add" });
 const taskList = taskCard.createDiv({ cls: "lin-task-list" });
@@ -558,6 +579,43 @@ function parseInboxTaskStats(raw) {
     if (m[1].toLowerCase() === "x") done++;
   }
   return { total, done };
+}
+
+function appendInlineMarkdown(container, rawText) {
+  const tokenRe = /(\*\*[^*]+\*\*|`[^`]+`|\[\[[^\]]+\]\])/g;
+  let last = 0;
+  let match;
+  while ((match = tokenRe.exec(rawText)) !== null) {
+    if (match.index > last) {
+      container.appendChild(document.createTextNode(rawText.slice(last, match.index)));
+    }
+    const tok = match[0];
+    if (tok.startsWith("**") && tok.endsWith("**")) {
+      const strong = document.createElement("strong");
+      strong.textContent = tok.slice(2, -2);
+      container.appendChild(strong);
+    } else if (tok.startsWith("`") && tok.endsWith("`")) {
+      const code = document.createElement("code");
+      code.textContent = tok.slice(1, -1);
+      container.appendChild(code);
+    } else if (tok.startsWith("[[") && tok.endsWith("]]")) {
+      const inner = tok.slice(2, -2);
+      const [target, alias] = inner.split("|");
+      const link = document.createElement("a");
+      link.className = "internal-link";
+      link.textContent = alias || target;
+      link.href = target;
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        app.workspace.openLinkText(target, "", false);
+      });
+      container.appendChild(link);
+    }
+    last = tokenRe.lastIndex;
+  }
+  if (last < rawText.length) {
+    container.appendChild(document.createTextNode(rawText.slice(last)));
+  }
 }
 
 function paintTaskWindow(raw) {
@@ -610,7 +668,8 @@ function paintTaskWindow(raw) {
 
       const dueM = item.text.match(/📅\s*(\d{4}-\d{2}-\d{2})/);
       const cleanTxt = item.text.replace(/📅\s*\d{4}-\d{2}-\d{2}/, "").trim();
-      const txtSpan = left.createSpan({ cls: "lin-task-text", text: cleanTxt });
+      const txtSpan = left.createSpan({ cls: "lin-task-text" });
+      appendInlineMarkdown(txtSpan, cleanTxt);
       txtSpan.addEventListener("click", () => app.workspace.openLinkText("Inbox/Tasks.md", "", false));
       if (dueM) {
         row.createSpan({ cls: "lin-tag amber", text: dueM[1] });
@@ -680,7 +739,7 @@ qnOpen.addEventListener("click", (e) => {
 });
 
 const qnForm = qnCard.createDiv({ cls: "lin-qn-form" });
-const qnInput = qnForm.createEl("input", { cls: "lin-qn-input", type: "text", placeholder: "Type a quick note and press Enter..." });
+const qnInput = qnForm.createEl("input", { cls: "lin-qn-input", type: "text", placeholder: "Type a quick note..." });
 const qnBtn = qnForm.createEl("button", { cls: "lin-btn primary", text: "Add" });
 const qnList = qnCard.createDiv({ cls: "lin-qn-list" });
 
@@ -710,7 +769,7 @@ function paintQuickNotes(raw) {
       for (const b of bullets) {
         const item = document.createElement("div");
         item.className = "lin-qn-item";
-        item.textContent = b;
+        appendInlineMarkdown(item, b);
         frag.appendChild(item);
       }
     }
@@ -866,22 +925,6 @@ for (const h of hubs) {
     app.workspace.openLinkText(h.path, "", false);
   });
 }
-
-// === 7b. Live Continue Reading & Research Card (Updated In-Place) ===
-const readCard = shell.createDiv({ cls: "lin-card lib-home-card" });
-const readHead = readCard.createDiv({ cls: "lin-card-title" });
-readHead.createSpan({ text: "Continue Reading & Research" });
-const readActions = readHead.createDiv({ cls: "lib-card-actions" });
-const readObsBadge = readActions.createEl("span", { cls: "lin-tag purple", text: "0 observations" });
-const readHeadRight = readActions.createEl("button", {
-  cls: "lin-btn lib-mini-btn",
-  text: "Open Library →",
-});
-readHeadRight.addEventListener("click", (e) => {
-  e.preventDefault();
-  app.workspace.openLinkText("Library Dashboard.md", "", false);
-});
-const readBody = readCard.createDiv({ cls: "lib-home-shelf" });
 
 function collectContinueReadingItems() {
   const map = new Map();

@@ -289,21 +289,9 @@ sl.createSpan({ text: "INTERACTIVE MASTER KANBAN" });
 hLeft.createDiv({ cls: "lin-greeting", text: "Kanban Dashboard" });
 hLeft.createDiv({ cls: "lin-date", text: "Drag & drop cards, add tasks to any board, and sync live with all 5 sub-boards" });
 
-// Action Bar + Filter Pills + Search
-const actions = shell.createDiv({ cls: "lin-actions" });
-const filterBtns = new Map();
-
-const allBtn = actions.createEl("button", { cls: "lin-btn primary", text: "All Boards" });
-filterBtns.set("ALL", allBtn);
-
-for (const b of boards) {
-  const btn = actions.createEl("button", { cls: "lin-btn", text: b.name });
-  filterBtns.set(b.name, btn);
-}
-
-const hideDoneBtn = actions.createEl("button", { cls: "lin-btn", text: "Hide Done" });
+const hRight = header.createDiv({ cls: "lin-header-right" });
 /* From Uiverse.io by yaroslavas2001 - https://uiverse.io/yaroslavas2001/lovely-fox-50 (MIT) */
-const shareBtn = actions.createEl("button", { cls: "kasturi-flex-btn" });
+const shareBtn = hRight.createEl("button", { cls: "kasturi-flex-btn" });
 shareBtn.type = "button";
 {
   const wrap = shareBtn.createDiv({ cls: "kasturi-flex-wrap" });
@@ -329,6 +317,20 @@ shareBtn.addEventListener("click", async (e) => {
     new Notice("Unable to open Shareable Studio: " + err.message);
   }
 });
+
+// Action Bar + Filter Pills + Search
+const actions = shell.createDiv({ cls: "lin-actions" });
+const filterBtns = new Map();
+
+const allBtn = actions.createEl("button", { cls: "lin-btn primary", text: "All Boards" });
+filterBtns.set("ALL", allBtn);
+
+for (const b of boards) {
+  const btn = actions.createEl("button", { cls: "lin-btn", text: b.name });
+  filterBtns.set(b.name, btn);
+}
+
+const hideDoneBtn = actions.createEl("button", { cls: "lin-btn", text: "Hide Done" });
 const homeBtn = actions.createEl("button", { cls: "lin-btn", text: "Main Dashboard" });
 homeBtn.addEventListener("click", (e) => {
   e.preventDefault();

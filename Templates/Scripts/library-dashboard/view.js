@@ -490,11 +490,12 @@ const subtitleEl = hLeft.createEl("div", {
   cls: "lin-subtitle",
   text: "Offline PDF Library · Structured Observations · Deliverables & Social Shareables",
 });
-const hRight = header.createDiv({ cls: "lin-badge" });
+const hRightWrap = header.createDiv({ cls: "lin-header-right" });
+const hRight = hRightWrap.createDiv({ cls: "lin-badge" });
 const badgeText = hRight.createSpan({ text: "Initializing..." });
 
 /* From Uiverse.io by yaroslavas2001 - https://uiverse.io/yaroslavas2001/lovely-fox-50 (MIT) */
-function buildKasturiFlexButton(parent, label = "Flex · Library", compact = false) {
+function buildKasturiFlexButton(parent, label = "Flex · Reading", compact = false) {
   const btn = parent.createEl("button", {
     cls: compact ? "kasturi-flex-btn is-compact" : "kasturi-flex-btn",
   });
@@ -507,6 +508,12 @@ function buildKasturiFlexButton(parent, label = "Flex · Library", compact = fal
   }
   return btn;
 }
+
+const libHeroFlex = buildKasturiFlexButton(hRightWrap, "Flex · Reading");
+libHeroFlex.addEventListener("click", (e) => {
+  e.preventDefault();
+  void openShareStudio({ mode: "reading" });
+});
 
 // Primary Navigation & Creation Actions
 const actions = shell.createDiv({ cls: "lin-actions" });
@@ -542,11 +549,6 @@ const actionSpecs = [
   {
     label: "Tracker (.base)",
     onClick: () => app.workspace.openLinkText("Library/Library Tracker.base", "", false),
-  },
-  {
-    label: "Flex · Library",
-    flex: true,
-    onClick: () => void openShareStudio({ mode: "reading" }),
   },
   {
     label: "Dock Right ⇥",

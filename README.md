@@ -11,7 +11,7 @@ A cohesive Obsidian engineering, research, and deep-reading workspace built on t
 
 ### What's Inside v1.1.0
 - **Root-Level Dashboards & Clean Folder Hierarchy:** [`Dashboard.md`](./Dashboard.md), [`Library Dashboard.md`](./Library%20Dashboard.md), and [`Kanban Dashboard.md`](./Kanban%20Dashboard.md) live cleanly at the vault root, while core folders (`Library/`, `Daily Logs/`, `Inbox/`, `Projects/`, `ML Systems/`, `Engineering & Study/`, `Career & Jobs/`, `Templates/`) order automatically via `[data-kpath]` with zero numeric prefixes.
-- **Bento & Kanban Productivity Dashboards:** Interactive task tracking, dual terminals, 12-week heatmap, calendar, unified `30px` / `6px` controls, and drag-and-drop Kanban across 5 boards.
+- **Bento & Kanban Productivity Dashboards:** Interactive task tracking (with inline Markdown rendering), dual terminals, 12-week heatmap, calendar, unified `30px` / `7px` controls, and drag-and-drop Kanban across 5 boards.
 - **Personal Library & Research OS ([`Library Dashboard.md`](./Library%20Dashboard.md)):** Offline PDF reading progress + auto-resume, permanent docked **Kasturi Library** & **Kasturi Studio** right-sidebar tabs, structured research observations (`Claim`, `Evidence`, `Method`, `Question`, `Limitation`), two-way fenced Companion Notes, `.base` tracker (`Library/Library Tracker.base`), and 1-click **Synthesis Matrix**, **Flashcards**, and **Annotated Bibliography** exporters.
 - **Social Shareables & Cherry Blossom `Flex` Studio:** A single primary **Cherry Blossom `Flex`** trigger on `Dashboard.md` plus contextual `Flex` buttons inside `Library Dashboard.md`, `Kanban Dashboard.md`, and the Right Sidebar launch high-res PNG flex cards (`16:9`, `1:1`, `9:16`) and Dark/Light GitHub `{profile}/README.md` SVGs.
 
@@ -63,11 +63,15 @@ git clone --depth 1 https://github.com/Hardik-Sankhla/kasturi-workspace-os.git "
 |---|---|
 | ![Kasturi Bento Dashboard](./.github/kasturi-dashboard.png) | ![Kasturi PDF Studio](./.github/kasturi-hero-preview.png) |
 
+| Personal Library &amp; Research OS (`Library Dashboard.md`) | Kasturi Flex Studio (PNG Cards &amp; GitHub README SVG) |
+|---|---|
+| ![Personal Library OS](./.github/kasturi-library-dashboard.png) | ![Kasturi Flex Studio](./.github/kasturi-flex-studio.png) |
+
 | Unified Master Kanban &amp; Filter Chips | Kasturi Vellum (Calibrated Light Mode) |
 |---|---|
 | ![Kasturi Kanban Dashboard](./.github/kasturi-kanban.png) | ![Kasturi Light Vellum](./.github/kasturi-light-vellum.png) |
 
-> See [`Hardik-Sankhla/obsidian-kasturi`](https://github.com/Hardik-Sankhla/obsidian-kasturi) for all **4 HD walkthrough videos** (`setup-guide`, `intro`, `pdf-studio-tour`, `flavors-responsive`) and all **15 screenshots**.
+> See [`Hardik-Sankhla/obsidian-kasturi`](https://github.com/Hardik-Sankhla/obsidian-kasturi) for all **4 60fps walkthrough videos** (`setup-guide`, `intro`, `pdf-studio-tour`, `flavors-responsive`) and all **18 showcase screenshots**.
 
 ---
 
