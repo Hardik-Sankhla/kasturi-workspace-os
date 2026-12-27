@@ -14,6 +14,7 @@
 })();
 
 const root = dv.container;
+const comp = dv.component;
 
 const fmtDate = (d) => {
   const y = d.getFullYear();
@@ -22,8 +23,59 @@ const fmtDate = (d) => {
   return `${y}-${m}-${day}`;
 };
 
-// === 1. Header ===
-const header = root.createDiv({ cls: "lin-header" });
+const writeQueues = new Map();
+function enqueueFileWrite(filePath, fn) {
+  const prev = writeQueues.get(filePath) || Promise.resolve();
+  const next = prev.catch(() => {}).then(fn);
+  writeQueues.set(filePath, next);
+  return next;
+}
+
+function getScroller() {
+  return root.closest ? root.closest(".markdown-preview-view") : null;
+}
+
+function preserveScroll(fn) {
+  const scroller = getScroller();
+  const prevTop = scroller ? scroller.scrollTop : null;
+  const prevLeft = scroller ? scroller.scrollLeft : null;
+  fn();
+  if (scroller && prevTop !== null) {
+    scroller.scrollTop = prevTop;
+    if (prevLeft !== null && scroller.scrollLeft !== prevLeft) {
+      scroller.scrollLeft = prevLeft;
+    }
+  }
+}
+
+function findLineIndex(lines, hintIdx, rawLine) {
+  if (rawLine !== undefined && lines[hintIdx] === rawLine) {
+    return hintIdx;
+  }
+  const targetTrim = (rawLine ?? "").trim();
+  if (targetTrim) {
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].trim() === targetTrim) {
+        const dist = Math.abs(i - hintIdx);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+    }
+    if (bestIdx !== -1) return bestIdx;
+  }
+  return /^\s*-\s*\[ \]/.test(lines[hintIdx] || "") ? hintIdx : -1;
+}
+
+// === Build Persistent Shell Once ===
+root.empty();
+const shell = root.createDiv({ cls: "lin-dash-root" });
+
+// === 1. Header & Deep-Work Focus Timer (Permanently Stateful) ===
+const header = shell.createDiv({ cls: "lin-header" });
 const hLeft = header.createDiv();
 const statusLine = hLeft.createDiv({ cls: "lin-status-line" });
 statusLine.createSpan({ cls: "lin-dot" });
@@ -36,15 +88,16 @@ const hRight = header.createDiv({ cls: "lin-clock-wrap" });
 const clockEl = hRight.createDiv({ cls: "lin-clock" });
 hRight.createDiv({ cls: "lin-clock-sub", text: "LOCAL TIME" });
 
-// Editable Deep-Work Focus Timer
 const focusBar = hRight.createDiv({ cls: "lin-focus-bar" });
 const focusInput = focusBar.createEl("input", { cls: "lin-focus-input", type: "text", value: "25:00" });
 focusInput.title = "Click to edit minutes (e.g. 45 or 15:00)";
 const fStartBtn = focusBar.createEl("button", { cls: "lin-focus-btn start", text: "Focus" });
 const fResetBtn = focusBar.createEl("button", { cls: "lin-focus-btn reset", text: "Reset" });
+
 let defaultMins = 25;
 let focusSecs = defaultMins * 60;
 let focusRunning = false;
+
 function renderFocus() {
   if (document.activeElement !== focusInput) {
     const m = String(Math.floor(focusSecs / 60)).padStart(2, "0");
@@ -54,6 +107,7 @@ function renderFocus() {
   fStartBtn.textContent = focusRunning ? "Pause" : "Focus";
   fStartBtn.classList.toggle("is-running", focusRunning);
 }
+
 function applyCustomTime() {
   const raw = focusInput.value.trim();
   const parts = raw.split(":");
@@ -70,6 +124,7 @@ function applyCustomTime() {
   if (total > 0) focusSecs = total;
   renderFocus();
 }
+
 focusInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
@@ -79,30 +134,48 @@ focusInput.addEventListener("keydown", (e) => {
   }
 });
 focusInput.addEventListener("blur", applyCustomTime);
-fStartBtn.addEventListener("click", () => { focusRunning = !focusRunning; renderFocus(); });
-fResetBtn.addEventListener("click", () => { focusRunning = false; focusSecs = defaultMins * 60; renderFocus(); });
+fStartBtn.addEventListener("click", () => {
+  focusRunning = !focusRunning;
+  renderFocus();
+});
+fResetBtn.addEventListener("click", () => {
+  focusRunning = false;
+  focusSecs = defaultMins * 60;
+  renderFocus();
+});
 
 function tick() {
   const now = new Date();
   const hr = now.getHours();
-  const customName = (typeof localStorage !== "undefined" && localStorage.getItem("kasturi-greeting-name")) || "";
+  let customName = "";
+  try {
+    customName = window.localStorage?.getItem("kasturi-greeting-name") || "";
+  } catch {}
   const suffix = customName ? `, ${customName}` : "";
   greetEl.textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + suffix;
   dateEl.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   clockEl.textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 tick();
-const timer = setInterval(() => {
+const timerId = window.setInterval(() => {
   if (!document.body.contains(clockEl)) {
-    clearInterval(timer);
+    window.clearInterval(timerId);
     return;
   }
   tick();
-  if (focusRunning && focusSecs > 0) { focusSecs--; renderFocus(); }
+  if (focusRunning && focusSecs > 0) {
+    focusSecs--;
+    renderFocus();
+  }
 }, 1000);
+if (comp && typeof comp.registerInterval === "function") {
+  comp.registerInterval(timerId);
+} else if (comp && typeof comp.register === "function") {
+  comp.register(() => window.clearInterval(timerId));
+}
 
 // === 2. Interactive Action Bar ===
-const actions = root.createDiv({ cls: "lin-actions" });
+const actions = shell.createDiv({ cls: "lin-actions" });
 const btns = [
   { label: "+ Today's Dev Log", primary: true, cmd: "daily-notes" },
   { label: "+ Quick Capture", cmd: "quickadd:choice:quick-capture-inbox" },
@@ -111,6 +184,7 @@ const btns = [
   { label: "ML Systems", path: "ML Systems/ML Systems Dashboard.md" },
   { label: "Engineering", path: "Engineering & Study/Engineering Dashboard.md" },
   { label: "Career", path: "Career & Jobs/Career Dashboard.md" },
+  { label: "Library", path: "Library/Library Dashboard.md" },
   { label: "Showcase", path: "Notebook Showcase.md" },
 ];
 for (const b of btns) {
@@ -122,49 +196,15 @@ for (const b of btns) {
   });
 }
 
-// === 3. Sliding Full-Month Horizontal Calendar (with Deadlines, Scheduled, Notes) ===
-const allPages = dv.pages();
-const allTasks = allPages.file.tasks;
+// === 3. Sliding Full-Month Horizontal Calendar (Preserves Month, Selection & Scroll) ===
 const today = new Date();
 const todayStr = fmtDate(today);
+let viewYear = today.getFullYear();
+let viewMonth = today.getMonth();
+let selectedDate = todayStr;
+let dateIndex = {};
 
-// Index deadlines, scheduled items, and notes by YYYY-MM-DD
-const dateIndex = {};
-const ensureDate = (ds) => {
-  if (!dateIndex[ds]) dateIndex[ds] = { dailyLog: null, notes: [], deadlines: [], scheduled: [] };
-  return dateIndex[ds];
-};
-
-for (const p of allPages) {
-  const mStr = p.file.mtime ? p.file.mtime.toFormat("yyyy-MM-dd") : null;
-  if (p.file.folder === "Daily Logs" && /^\d{4}-\d{2}-\d{2}$/.test(p.file.name)) {
-    ensureDate(p.file.name).dailyLog = p.file.path;
-  }
-  const propDate = p.date ? String(p.date).slice(0, 10) : null;
-  const dueDate = p.due || p.deadline ? String(p.due || p.deadline).slice(0, 10) : null;
-  const schedDate = p.scheduled ? String(p.scheduled).slice(0, 10) : null;
-  if (propDate && /^\d{4}-\d{2}-\d{2}$/.test(propDate) && p.file.folder !== "Daily Logs") {
-    ensureDate(propDate).notes.push({ name: p.file.name, path: p.file.path });
-  } else if (mStr && p.file.name !== "Dashboard" && p.file.folder !== "Daily Logs") {
-    ensureDate(mStr).notes.push({ name: p.file.name, path: p.file.path });
-  }
-  if (dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-    ensureDate(dueDate).deadlines.push({ text: p.file.name, path: p.file.path });
-  }
-  if (schedDate && /^\d{4}-\d{2}-\d{2}$/.test(schedDate)) {
-    ensureDate(schedDate).scheduled.push({ text: p.file.name, path: p.file.path });
-  }
-}
-
-for (const t of allTasks) {
-  if (t.completed) continue;
-  const dueMatch = t.text.match(/📅\s*(\d{4}-\d{2}-\d{2})/);
-  const schedMatch = t.text.match(/⏳\s*(\d{4}-\d{2}-\d{2})/);
-  if (dueMatch) ensureDate(dueMatch[1]).deadlines.push({ text: t.text.replace(/📅\s*\d{4}-\d{2}-\d{2}/, "").trim(), path: t.path });
-  if (schedMatch) ensureDate(schedMatch[1]).scheduled.push({ text: t.text.replace(/⏳\s*\d{4}-\d{2}-\d{2}/, "").trim(), path: t.path });
-}
-
-const calWrap = root.createDiv({ cls: "lin-cal-wrap" });
+const calWrap = shell.createDiv({ cls: "lin-cal-wrap" });
 const calHead = calWrap.createDiv({ cls: "lin-cal-head" });
 const calTitle = calHead.createSpan();
 
@@ -183,11 +223,12 @@ const nextBtn = calCtrls.createEl("button", { cls: "lin-cal-nav-btn", text: "Nex
 const calScroll = calWrap.createDiv({ cls: "lin-cal-scroll" });
 const calDetail = calWrap.createDiv({ cls: "lin-cal-detail" });
 
-// Floating hover preview window
-let calTooltip = document.querySelector(".lin-cal-tooltip");
-if (!calTooltip) {
-  calTooltip = document.body.createDiv({ cls: "lin-cal-tooltip" });
+document.querySelectorAll(".lin-cal-tooltip").forEach((el) => el.remove());
+const calTooltip = document.body.createDiv({ cls: "lin-cal-tooltip" });
+if (comp && typeof comp.register === "function") {
+  comp.register(() => calTooltip.remove());
 }
+
 function showTooltip(cell, d, dStr, info) {
   calTooltip.empty();
   calTooltip.createDiv({
@@ -232,18 +273,55 @@ function showTooltip(cell, d, dStr, info) {
   calTooltip.style.left = `${left}px`;
   calTooltip.style.top = `${top}px`;
 }
+
 function hideTooltip() {
   calTooltip.style.display = "none";
 }
 
-let viewYear = today.getFullYear();
-let viewMonth = today.getMonth();
-let selectedDate = todayStr;
+function buildDateIndex(allPages, allTasks) {
+  const nextIndex = {};
+  const ensureDate = (ds) => {
+    if (!nextIndex[ds]) nextIndex[ds] = { dailyLog: null, notes: [], deadlines: [], scheduled: [] };
+    return nextIndex[ds];
+  };
+
+  for (const p of allPages) {
+    const mStr = p.file.mtime ? p.file.mtime.toFormat("yyyy-MM-dd") : null;
+    if (p.file.folder === "Daily Logs" && /^\d{4}-\d{2}-\d{2}$/.test(p.file.name)) {
+      ensureDate(p.file.name).dailyLog = p.file.path;
+    }
+    const propDate = p.date ? String(p.date).slice(0, 10) : null;
+    const dueDate = p.due || p.deadline ? String(p.due || p.deadline).slice(0, 10) : null;
+    const schedDate = p.scheduled ? String(p.scheduled).slice(0, 10) : null;
+    if (propDate && /^\d{4}-\d{2}-\d{2}$/.test(propDate) && p.file.folder !== "Daily Logs") {
+      ensureDate(propDate).notes.push({ name: p.file.name, path: p.file.path });
+    } else if (mStr && p.file.name !== "Dashboard" && p.file.folder !== "Daily Logs") {
+      ensureDate(mStr).notes.push({ name: p.file.name, path: p.file.path });
+    }
+    if (dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+      ensureDate(dueDate).deadlines.push({ text: p.file.name, path: p.file.path });
+    }
+    if (schedDate && /^\d{4}-\d{2}-\d{2}$/.test(schedDate)) {
+      ensureDate(schedDate).scheduled.push({ text: p.file.name, path: p.file.path });
+    }
+  }
+
+  for (const t of allTasks) {
+    if (t.completed) continue;
+    const dueMatch = t.text.match(/📅\s*(\d{4}-\d{2}-\d{2})/);
+    const schedMatch = t.text.match(/⏳\s*(\d{4}-\d{2}-\d{2})/);
+    if (dueMatch) ensureDate(dueMatch[1]).deadlines.push({ text: t.text.replace(/📅\s*\d{4}-\d{2}-\d{2}/, "").trim(), path: t.path });
+    if (schedMatch) ensureDate(schedMatch[1]).scheduled.push({ text: t.text.replace(/⏳\s*\d{4}-\d{2}-\d{2}/, "").trim(), path: t.path });
+  }
+
+  dateIndex = nextIndex;
+}
 
 function renderDateDetail(ds) {
-  calDetail.empty();
+  const frag = document.createDocumentFragment();
   const info = dateIndex[ds] || { dailyLog: null, notes: [], deadlines: [], scheduled: [] };
-  const itemsWrap = calDetail.createDiv({ cls: "lin-cal-detail-items" });
+  const itemsWrap = document.createElement("div");
+  itemsWrap.className = "lin-cal-detail-items";
   itemsWrap.createSpan({ cls: "lin-tag blue", text: ds });
 
   if (info.deadlines.length) {
@@ -252,31 +330,41 @@ function renderDateDetail(ds) {
       a.style.background = "rgba(239, 68, 68, 0.16)";
       a.style.color = "#f87171";
       a.href = dl.path;
-      a.addEventListener("click", (e) => { e.preventDefault(); app.workspace.openLinkText(dl.path, "", false); });
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        app.workspace.openLinkText(dl.path, "", false);
+      });
     }
   }
   if (info.scheduled.length) {
     for (const sc of info.scheduled.slice(0, 2)) {
       const a = itemsWrap.createEl("a", { cls: "lin-tag amber", text: `SCHED: ${sc.text.slice(0, 24)}` });
       a.href = sc.path;
-      a.addEventListener("click", (e) => { e.preventDefault(); app.workspace.openLinkText(sc.path, "", false); });
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        app.workspace.openLinkText(sc.path, "", false);
+      });
     }
   }
   if (info.notes.length) {
     for (const n of info.notes.slice(0, 3)) {
       const a = itemsWrap.createEl("a", { cls: "lin-tag green", text: n.name.slice(0, 24) });
       a.href = n.path;
-      a.addEventListener("click", (e) => { e.preventDefault(); app.workspace.openLinkText(n.path, "", false); });
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        app.workspace.openLinkText(n.path, "", false);
+      });
     }
   }
   if (!info.deadlines.length && !info.scheduled.length && !info.notes.length && !info.dailyLog) {
     itemsWrap.createSpan({ cls: "lin-kpi-sub", text: "No notes or deadlines recorded for this date." });
   }
 
-  const openLogBtn = calDetail.createEl("button", {
-    cls: "lin-btn",
-    text: info.dailyLog ? "Open Daily Log" : "+ Create Daily Log",
-  });
+  frag.appendChild(itemsWrap);
+
+  const openLogBtn = document.createElement("button");
+  openLogBtn.className = "lin-btn";
+  openLogBtn.textContent = info.dailyLog ? "Open Daily Log" : "+ Create Daily Log";
   openLogBtn.addEventListener("click", async (e) => {
     e.preventDefault();
     const lp = `Daily Logs/${ds}.md`;
@@ -285,13 +373,17 @@ function renderDateDetail(ds) {
     }
     app.workspace.openLinkText(lp, "", false);
   });
+  frag.appendChild(openLogBtn);
+
+  calDetail.replaceChildren(frag);
 }
 
-function renderMonth() {
-  calScroll.empty();
+function renderMonth({ scrollToToday = false } = {}) {
+  const prevScrollLeft = calScroll.scrollLeft;
   const monthDate = new Date(viewYear, viewMonth, 1);
   calTitle.textContent = `Month Calendar — ${monthDate.toLocaleDateString(undefined, { month: "long", year: "numeric" })}`;
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const frag = document.createDocumentFragment();
   let todayCell = null;
 
   for (let day = 1; day <= daysInMonth; day++) {
@@ -310,7 +402,8 @@ function renderMonth() {
     else if (hasLog) cls += " is-logged";
     if (dStr === selectedDate) cls += " is-selected";
 
-    const cell = calScroll.createDiv({ cls });
+    const cell = document.createElement("div");
+    cell.className = cls;
     cell.createSpan({ cls: "lin-cal-dow", text: d.toLocaleDateString(undefined, { weekday: "short" }) });
     cell.createSpan({ cls: "lin-cal-num", text: String(day) });
 
@@ -326,77 +419,75 @@ function renderMonth() {
       e.preventDefault();
       hideTooltip();
       selectedDate = dStr;
-      renderMonth();
-      renderDateDetail(dStr);
+      renderMonth({ scrollToToday: false });
     });
 
+    frag.appendChild(cell);
     if (isToday) todayCell = cell;
   }
 
+  calScroll.replaceChildren(frag);
   renderDateDetail(selectedDate);
-  if (todayCell) {
+
+  if (scrollToToday && todayCell) {
     setTimeout(() => todayCell.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }), 50);
+  } else {
+    calScroll.scrollLeft = prevScrollLeft;
   }
 }
 
 prevBtn.addEventListener("click", () => {
   viewMonth -= 1;
   if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
-  renderMonth();
+  renderMonth({ scrollToToday: false });
 });
 nextBtn.addEventListener("click", () => {
   viewMonth += 1;
   if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-  renderMonth();
+  renderMonth({ scrollToToday: false });
 });
 todayBtn.addEventListener("click", () => {
   viewYear = today.getFullYear();
   viewMonth = today.getMonth();
   selectedDate = todayStr;
-  renderMonth();
+  renderMonth({ scrollToToday: true });
 });
-renderMonth();
 
-// === 4. Symmetrical 4-Card KPI Row ===
-const doneTasks = allTasks.where(t => t.completed).length;
-const openTasks = allTasks.length - doneTasks;
-const pct = allTasks.length ? Math.round((doneTasks / allTasks.length) * 100) : 0;
+// === 4. Symmetrical 4-Card KPI Row (Updated In-Place) ===
+const kpiGrid = shell.createDiv({ cls: "lin-kpi-grid" });
 
-const mlCount = dv.pages('"ML Systems"').length;
-const projCount = dv.pages('"Projects"').length;
-const inboxCount = dv.pages('"Inbox"').length;
-
-const kpis = [
-  { label: "Total Notes", val: allPages.length, sub: `${inboxCount} in Inbox` },
-  { label: "Task Progress", val: `${pct}%`, sub: `${doneTasks} done · ${openTasks} open`, progress: pct },
-  { label: "ML Systems", val: mlCount, sub: "Chapters, builds & trackers" },
-  { label: "Projects", val: projCount, sub: "Atlas & active ideas" },
-];
-
-const kpiGrid = root.createDiv({ cls: "lin-kpi-grid" });
-for (const k of kpis) {
+function makeKpiCard(label, withRing = false) {
   const card = kpiGrid.createDiv({ cls: "lin-kpi" });
-  const head = card.createDiv({ cls: "lin-kpi-head" });
-  head.createSpan({ text: k.label });
-  if (typeof k.progress === "number") {
+  card.createDiv({ cls: "lin-kpi-head" }).createSpan({ text: label });
+  if (withRing) {
     const row = card.createDiv({ cls: "lin-kpi-ring-row" });
     const leftVal = row.createDiv();
-    leftVal.createDiv({ cls: "lin-kpi-val", text: String(k.val) });
-    leftVal.createDiv({ cls: "lin-kpi-sub", text: k.sub });
-    const r = 17, c = 2 * Math.PI * r;
-    const offset = c - (k.progress / 100) * c;
+    const valEl = leftVal.createDiv({ cls: "lin-kpi-val", text: "0%" });
+    const subEl = leftVal.createDiv({ cls: "lin-kpi-sub", text: "0 done · 0 open" });
+    const r = 17;
+    const c = 2 * Math.PI * r;
     const svgWrap = row.createDiv();
-    svgWrap.innerHTML = `<svg class="lin-ring-svg" viewBox="0 0 44 44"><circle class="lin-ring-bg" cx="22" cy="22" r="${r}"></circle><circle class="lin-ring-fg" cx="22" cy="22" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle></svg>`;
-  } else {
-    card.createDiv({ cls: "lin-kpi-val", text: String(k.val) });
-    card.createDiv({ cls: "lin-kpi-sub", text: k.sub });
+    svgWrap.innerHTML = `<svg class="lin-ring-svg" viewBox="0 0 44 44"><circle class="lin-ring-bg" cx="22" cy="22" r="${r}"></circle><circle class="lin-ring-fg" cx="22" cy="22" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}"></circle></svg>`;
+    const ringFg = svgWrap.querySelector(".lin-ring-fg");
+    return { valEl, subEl, ringFg, circumference: c };
   }
+  const valEl = card.createDiv({ cls: "lin-kpi-val", text: "0" });
+  const subEl = card.createDiv({ cls: "lin-kpi-sub" });
+  return { valEl, subEl };
 }
 
-// === 5. Row 1: Interactive Tasks Window & Interactive Quick Notes (Symmetrical 2-Col) ===
-const workGrid = root.createDiv({ cls: "lin-grid-2" });
+const kpiRefs = {
+  notes: makeKpiCard("Total Notes", false),
+  progress: makeKpiCard("Task Progress", true),
+  ml: makeKpiCard("ML Systems", false),
+  proj: makeKpiCard("Projects", false),
+};
+kpiRefs.ml.subEl.textContent = "Chapters, builds & trackers";
+kpiRefs.proj.subEl.textContent = "Atlas & active ideas";
 
-// Left: Interactive Tasks Window
+// === 5. Row 1: Interactive Tasks Window & Quick Notes (Persistent Forms + Atomic List Updates) ===
+const workGrid = shell.createDiv({ cls: "lin-grid-2" });
+
 const taskCard = workGrid.createDiv({ cls: "lin-card" });
 const taskTitle = taskCard.createDiv({ cls: "lin-card-title" });
 taskTitle.createSpan({ text: "Tasks Window" });
@@ -413,40 +504,91 @@ const taskDateInput = taskForm.createEl("input", { cls: "lin-task-date", type: "
 const taskAddBtn = taskForm.createEl("button", { cls: "lin-btn primary", text: "Add" });
 const taskList = taskCard.createDiv({ cls: "lin-task-list" });
 
-async function renderTaskWindow() {
-  taskList.empty();
+let liveTasksRaw = null;
+let lastRenderedTasksRaw;
+let liveNotesRaw = null;
+let lastRenderedNotesRaw;
+
+function parseInboxTaskStats(raw) {
+  if (typeof raw !== "string") return null;
+  let total = 0;
+  let done = 0;
+  for (const line of raw.split("\n")) {
+    const m = line.match(/^\s*-\s*\[([ xX])\]\s+/);
+    if (!m) continue;
+    total++;
+    if (m[1].toLowerCase() === "x") done++;
+  }
+  return { total, done };
+}
+
+function paintTaskWindow(raw) {
+  if (raw === lastRenderedTasksRaw) return;
+  lastRenderedTasksRaw = raw;
+
   const tFile = app.vault.getAbstractFileByPath("Inbox/Tasks.md");
-  const lines = tFile ? (await app.vault.read(tFile)).split("\n") : [];
+  const lines = raw ? raw.split("\n") : [];
   const openLines = [];
   lines.forEach((l, idx) => {
-    if (/^-\s*\[ \]\s+/.test(l.trim())) {
-      openLines.push({ idx, text: l.trim().slice(6) });
+    if (/^\s*-\s*\[ \]\s+/.test(l)) {
+      openLines.push({ idx, rawLine: l, text: l.trim().replace(/^-\s*\[ \]\s+/, "") });
     }
   });
+
+  const frag = document.createDocumentFragment();
   if (!openLines.length) {
-    taskList.createDiv({ cls: "lin-qn-empty", text: "All inbox tasks completed." });
-    return;
-  }
-  for (const item of openLines.slice(0, 6)) {
-    const row = taskList.createDiv({ cls: "lin-task-row" });
-    const left = row.createDiv({ cls: "lin-task-left" });
-    const cb = left.createEl("input", { type: "checkbox" });
-    cb.addEventListener("change", async () => {
-      await app.vault.process(tFile, (data) => {
-        const arr = data.split("\n");
-        arr[item.idx] = arr[item.idx].replace("- [ ]", "- [x]");
-        return arr.join("\n");
+    const empty = document.createElement("div");
+    empty.className = "lin-qn-empty";
+    empty.textContent = "All inbox tasks completed.";
+    frag.appendChild(empty);
+  } else {
+    for (const item of openLines.slice(0, 6)) {
+      const row = document.createElement("div");
+      row.className = "lin-task-row";
+      const left = row.createDiv({ cls: "lin-task-left" });
+      const cb = left.createEl("input", { type: "checkbox" });
+      cb.addEventListener("change", async () => {
+        if (!tFile) return;
+        await enqueueFileWrite("Inbox/Tasks.md", async () => {
+          let nextRaw = liveTasksRaw ?? "";
+          await app.vault.process(tFile, (data) => {
+            const arr = data.split("\n");
+            const idx = findLineIndex(arr, item.idx, item.rawLine);
+            if (idx === -1) {
+              nextRaw = data;
+              return data;
+            }
+            arr[idx] = arr[idx].replace(/^(\s*-\s*)\[ \]/, "$1[x]");
+            nextRaw = arr.join("\n");
+            return nextRaw;
+          });
+          liveTasksRaw = nextRaw;
+          preserveScroll(() => {
+            paintTaskWindow(nextRaw);
+            updateMetricsAndCalendar({ scrollToToday: false });
+          });
+        });
       });
-      await renderTaskWindow();
-    });
-    const dueM = item.text.match(/📅\s*(\d{4}-\d{2}-\d{2})/);
-    const cleanTxt = item.text.replace(/📅\s*\d{4}-\d{2}-\d{2}/, "").trim();
-    const txtSpan = left.createSpan({ cls: "lin-task-text", text: cleanTxt });
-    txtSpan.addEventListener("click", () => app.workspace.openLinkText("Inbox/Tasks.md", "", false));
-    if (dueM) {
-      row.createSpan({ cls: "lin-tag amber", text: dueM[1] });
+
+      const dueM = item.text.match(/📅\s*(\d{4}-\d{2}-\d{2})/);
+      const cleanTxt = item.text.replace(/📅\s*\d{4}-\d{2}-\d{2}/, "").trim();
+      const txtSpan = left.createSpan({ cls: "lin-task-text", text: cleanTxt });
+      txtSpan.addEventListener("click", () => app.workspace.openLinkText("Inbox/Tasks.md", "", false));
+      if (dueM) {
+        row.createSpan({ cls: "lin-tag amber", text: dueM[1] });
+      }
+      frag.appendChild(row);
     }
   }
+
+  taskList.replaceChildren(frag);
+}
+
+async function renderTaskWindow() {
+  const tFile = app.vault.getAbstractFileByPath("Inbox/Tasks.md");
+  const raw = tFile ? await app.vault.read(tFile) : "";
+  liveTasksRaw = raw;
+  paintTaskWindow(raw);
 }
 
 async function addTask() {
@@ -454,20 +596,39 @@ async function addTask() {
   if (!txt) return;
   const due = taskDateInput.value ? ` 📅 ${taskDateInput.value}` : "";
   const newLine = `- [ ] ${txt}${due}`;
-  let tFile = app.vault.getAbstractFileByPath("Inbox/Tasks.md");
-  if (!tFile) {
-    await app.vault.create("Inbox/Tasks.md", `# Tasks\n\n${newLine}\n`);
-  } else {
-    await app.vault.process(tFile, (data) => data.trimEnd() + "\n" + newLine + "\n");
-  }
   taskInput.value = "";
   taskDateInput.value = "";
-  await renderTaskWindow();
+
+  await enqueueFileWrite("Inbox/Tasks.md", async () => {
+    const tFile = app.vault.getAbstractFileByPath("Inbox/Tasks.md");
+    let nextRaw = "";
+    if (!tFile) {
+      nextRaw = `# Tasks\n\n${newLine}\n`;
+      await app.vault.create("Inbox/Tasks.md", nextRaw);
+    } else {
+      await app.vault.process(tFile, (data) => {
+        nextRaw = data.trimEnd() + "\n" + newLine + "\n";
+        return nextRaw;
+      });
+    }
+    liveTasksRaw = nextRaw;
+    preserveScroll(() => {
+      paintTaskWindow(nextRaw);
+      updateMetricsAndCalendar({ scrollToToday: false });
+    });
+  });
 }
 
-taskAddBtn.addEventListener("click", (e) => { e.preventDefault(); addTask(); });
-taskInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTask(); } });
-renderTaskWindow();
+taskAddBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  void addTask();
+});
+taskInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    void addTask();
+  }
+});
 
 // Right: Interactive Quick Notes Widget
 const qnCard = workGrid.createDiv({ cls: "lin-card" });
@@ -485,27 +646,45 @@ const qnInput = qnForm.createEl("input", { cls: "lin-qn-input", type: "text", pl
 const qnBtn = qnForm.createEl("button", { cls: "lin-btn primary", text: "Add" });
 const qnList = qnCard.createDiv({ cls: "lin-qn-list" });
 
+function paintQuickNotes(raw) {
+  if (raw === lastRenderedNotesRaw) return;
+  lastRenderedNotesRaw = raw;
+
+  const frag = document.createDocumentFragment();
+  if (!raw) {
+    const empty = document.createElement("div");
+    empty.className = "lin-qn-empty";
+    empty.textContent = "Inbox/Quick Notes.md will be created on first note.";
+    frag.appendChild(empty);
+  } else {
+    const bullets = raw
+      .split("\n")
+      .filter((l) => l.trim().startsWith("- "))
+      .map((l) => l.trim().slice(2))
+      .reverse()
+      .slice(0, 5);
+    if (!bullets.length) {
+      const empty = document.createElement("div");
+      empty.className = "lin-qn-empty";
+      empty.textContent = "No quick notes yet.";
+      frag.appendChild(empty);
+    } else {
+      for (const b of bullets) {
+        const item = document.createElement("div");
+        item.className = "lin-qn-item";
+        item.textContent = b;
+        frag.appendChild(item);
+      }
+    }
+  }
+  qnList.replaceChildren(frag);
+}
+
 async function renderQuickNotes() {
-  qnList.empty();
   const qFile = app.vault.getAbstractFileByPath("Inbox/Quick Notes.md");
-  if (!qFile) {
-    qnList.createDiv({ cls: "lin-qn-empty", text: "Inbox/Quick Notes.md will be created on first note." });
-    return;
-  }
-  const content = await app.vault.read(qFile);
-  const bullets = content
-    .split("\n")
-    .filter(l => l.trim().startsWith("- "))
-    .map(l => l.trim().slice(2))
-    .reverse()
-    .slice(0, 5);
-  if (!bullets.length) {
-    qnList.createDiv({ cls: "lin-qn-empty", text: "No quick notes yet." });
-    return;
-  }
-  for (const b of bullets) {
-    qnList.createDiv({ cls: "lin-qn-item", text: b });
-  }
+  const raw = qFile ? await app.vault.read(qFile) : null;
+  liveNotesRaw = raw;
+  paintQuickNotes(raw);
 }
 
 async function addQuickNote() {
@@ -514,27 +693,45 @@ async function addQuickNote() {
   const now = new Date();
   const stamp = `${fmtDate(now)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const line = `- **${stamp}** — ${val}`;
-  let qFile = app.vault.getAbstractFileByPath("Inbox/Quick Notes.md");
-  if (!qFile) {
-    await app.vault.create("Inbox/Quick Notes.md", `# Quick Notes\n\n${line}\n`);
-  } else {
-    await app.vault.process(qFile, (data) => data.trimEnd() + "\n" + line + "\n");
-  }
   qnInput.value = "";
-  await renderQuickNotes();
+
+  await enqueueFileWrite("Inbox/Quick Notes.md", async () => {
+    const qFile = app.vault.getAbstractFileByPath("Inbox/Quick Notes.md");
+    let nextRaw = "";
+    if (!qFile) {
+      nextRaw = `# Quick Notes\n\n${line}\n`;
+      await app.vault.create("Inbox/Quick Notes.md", nextRaw);
+    } else {
+      await app.vault.process(qFile, (data) => {
+        nextRaw = data.trimEnd() + "\n" + line + "\n";
+        return nextRaw;
+      });
+    }
+    liveNotesRaw = nextRaw;
+    preserveScroll(() => {
+      paintQuickNotes(nextRaw);
+    });
+  });
 }
 
-qnBtn.addEventListener("click", (e) => { e.preventDefault(); addQuickNote(); });
-qnInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addQuickNote(); } });
-renderQuickNotes();
+qnBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  void addQuickNote();
+});
+qnInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    void addQuickNote();
+  }
+});
 
-// === 6. Row 2: Knowledge Distribution & Curriculum Telemetry (6 rows each) ===
-const grid2 = root.createDiv({ cls: "lin-grid-2" });
+// === 6. Row 2: Knowledge Distribution & Curriculum Telemetry (6 rows each, In-Place Updates) ===
+const grid2 = shell.createDiv({ cls: "lin-grid-2" });
 
 const leftCard = grid2.createDiv({ cls: "lin-card" });
 const lcTitle = leftCard.createDiv({ cls: "lin-card-title" });
 lcTitle.createSpan({ text: "Knowledge Distribution" });
-lcTitle.createSpan({ text: `${allPages.length} notes` });
+const lcTotalSpan = lcTitle.createSpan({ text: "0 notes" });
 const lcBody = leftCard.createDiv({ cls: "lin-card-body" });
 
 const domains = [
@@ -545,19 +742,16 @@ const domains = [
   { name: "Daily Logs", folder: "Daily Logs", color: "#ec4899" },
   { name: "Inbox", folder: "Inbox", color: "#06b6d4" },
 ];
-const domCounts = domains.map(d => ({ ...d, count: dv.pages(`"${d.folder}"`).length }));
-const maxD = Math.max(1, ...domCounts.map(d => d.count));
-
-for (const d of domCounts) {
+const domRowRefs = domains.map((d) => {
   const row = lcBody.createDiv({ cls: "lin-bar-row" });
   row.createSpan({ cls: "lin-bar-name", text: d.name });
   const tr = row.createDiv({ cls: "lin-bar-track" });
   const fl = tr.createDiv({ cls: "lin-bar-fill" });
-  fl.style.width = `${Math.max(3, Math.round((d.count / maxD) * 100))}%`;
+  fl.style.width = "3%";
   fl.style.backgroundColor = d.color;
-  const share = allPages.length ? Math.round((d.count / allPages.length) * 100) : 0;
-  row.createSpan({ cls: "lin-bar-val", text: `${d.count} (${share}%)` });
-}
+  const valEl = row.createSpan({ cls: "lin-bar-val", text: "0 (0%)" });
+  return { ...d, fl, valEl };
+});
 
 const telCard = grid2.createDiv({ cls: "lin-card" });
 const telTitle = telCard.createDiv({ cls: "lin-card-title" });
@@ -565,26 +759,27 @@ telTitle.createSpan({ text: "Curriculum & Build Telemetry" });
 telTitle.createSpan({ text: "Live Counts" });
 const telBody = telCard.createDiv({ cls: "lin-card-body" });
 
-const telemetry = [
-  { name: "ML Chapters", count: dv.pages('"ML Systems/Chapters"').length, max: 21, color: "#3b82f6" },
-  { name: "ML Builds", count: dv.pages('"ML Systems/Builds"').length, max: 19, color: "#6366f1" },
-  { name: "Atlas Docs", count: dv.pages('"Projects/Atlas"').length, max: 60, color: "#8b5cf6" },
-  { name: "Rust & AI Notes", count: dv.pages('"Engineering & Study"').length, max: 25, color: "#10b981" },
-  { name: "Career & Prep", count: dv.pages('"Career & Jobs"').length, max: 15, color: "#f59e0b" },
-  { name: "Templates", count: dv.pages('"Templates"').length, max: 10, color: "#ec4899" },
+const telemetryDefs = [
+  { name: "ML Chapters", folder: "ML Systems/Chapters", max: 21, color: "#3b82f6" },
+  { name: "ML Builds", folder: "ML Systems/Builds", max: 19, color: "#6366f1" },
+  { name: "Atlas Docs", folder: "Projects/Atlas", max: 60, color: "#8b5cf6" },
+  { name: "Rust & AI Notes", folder: "Engineering & Study", max: 25, color: "#10b981" },
+  { name: "Career & Prep", folder: "Career & Jobs", max: 15, color: "#f59e0b" },
+  { name: "Templates", folder: "Templates", max: 10, color: "#ec4899" },
 ];
-for (const t of telemetry) {
+const telRowRefs = telemetryDefs.map((t) => {
   const row = telBody.createDiv({ cls: "lin-bar-row" });
   row.createSpan({ cls: "lin-bar-name", text: t.name });
   const tr = row.createDiv({ cls: "lin-bar-track" });
   const fl = tr.createDiv({ cls: "lin-bar-fill" });
-  fl.style.width = `${Math.min(100, Math.max(4, Math.round((t.count / t.max) * 100)))}%`;
+  fl.style.width = "4%";
   fl.style.backgroundColor = t.color;
-  row.createSpan({ cls: "lin-bar-val", text: `${t.count} / ${t.max}` });
-}
+  const valEl = row.createSpan({ cls: "lin-bar-val", text: `0 / ${t.max}` });
+  return { ...t, fl, valEl };
+});
 
-// === 7. Row 3: Boards & Databases (5 rows each) ===
-const grid2b = root.createDiv({ cls: "lin-grid-2" });
+// === 7. Row 3: Boards & Databases (Static Cards) ===
+const grid2b = shell.createDiv({ cls: "lin-grid-2" });
 
 const dbCard = grid2b.createDiv({ cls: "lin-card" });
 const dbTitle = dbCard.createDiv({ cls: "lin-card-title" });
@@ -593,6 +788,7 @@ dbTitle.createSpan({ text: "1-Click Open" });
 const dbBody = dbCard.createDiv({ cls: "lin-card-body" });
 
 const bases = [
+  { title: "Personal Library Tracker", path: "Library/Library Tracker.base", tag: "BASE", tone: "amber" },
   { title: "ML Systems Tracker", path: "ML Systems/ML Systems Tracker.base", tag: "BASE", tone: "blue" },
   { title: "Projects & Ideas Tracker", path: "Projects/Projects & Ideas.base", tag: "BASE", tone: "purple" },
   { title: "Career & Jobs Tracker", path: "Career & Jobs/Career & Jobs Tracker.base", tag: "BASE", tone: "amber" },
@@ -616,6 +812,7 @@ hubTitle.createSpan({ text: "Direct Links" });
 const hubBody = hubCard.createDiv({ cls: "lin-card-body" });
 
 const hubs = [
+  { title: "Personal Library & Reading OS", path: "Library/Library Dashboard.md", tag: "LIBRARY", tone: "purple" },
   { title: "ML Systems Master Index", path: "ML Systems/ML Systems Master Index.md", tag: "INDEX", tone: "blue" },
   { title: "Systems Study Guide", path: "ML Systems/Documentation/Systems Study Guide.md", tag: "REPO", tone: "amber" },
   { title: "Rust Roadmap & Checklist", path: "Engineering & Study/Rust/Rust Roadmap.md", tag: "RUST", tone: "green" },
@@ -632,39 +829,231 @@ for (const h of hubs) {
   });
 }
 
+// === 7b. Live Continue Reading Card (Updated In-Place) ===
+const readCard = shell.createDiv({ cls: "lin-card lib-home-card" });
+const readHead = readCard.createDiv({ cls: "lin-card-title" });
+readHead.createSpan({ text: "Continue Reading" });
+const readHeadRight = readHead.createEl("button", {
+  cls: "lin-btn lib-mini-btn",
+  text: "Open Library →",
+});
+readHeadRight.addEventListener("click", (e) => {
+  e.preventDefault();
+  app.workspace.openLinkText("Library/Library Dashboard.md", "", false);
+});
+const readBody = readCard.createDiv({ cls: "lib-home-shelf" });
 
-// === 7b. 12-Week Vault Activity Heatmap ===
-const hmWrap = root.createDiv({ cls: "lin-heatmap-wrap" });
+function collectContinueReadingItems() {
+  const map = new Map();
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  if (plugin && typeof plugin.getLibrarySummary === "function") {
+    for (const item of plugin.getLibrarySummary() || []) {
+      if (!item || !item.path) continue;
+      const total = Number(item.totalPages) || 0;
+      const curr = Number(item.currentPage) || 1;
+      const pct = Number.isFinite(Number(item.percentComplete))
+        ? Math.max(0, Math.min(100, Math.round(Number(item.percentComplete))))
+        : total > 0 ? Math.min(100, Math.round((curr / total) * 100)) : 0;
+      map.set(item.path, {
+        path: item.path,
+        title: item.title || item.path.split("/").pop().replace(/\.pdf$/i, ""),
+        author: item.author || "",
+        status: String(item.status || (item.lastReadAt ? "reading" : "to-read")).toLowerCase(),
+        currentPage: curr,
+        totalPages: total,
+        percentComplete: pct,
+        annotationsCount: Number(item.annotationsCount) || 0,
+        lastReadAt: Number(item.lastReadAt) || 0,
+        notePath: item.notePath || "",
+        coverColor: item.coverColor || "#f5e0dc",
+      });
+    }
+  }
+  for (const p of dv.pages('""')) {
+    const rawTarget = p["library-target"];
+    if (!rawTarget) continue;
+    const rawStr = typeof rawTarget === "object" && rawTarget.path ? rawTarget.path : String(rawTarget);
+    const wiki = rawStr.match(/^\[\[([^\]|#]+)/);
+    const targetPath = (wiki ? wiki[1] : rawStr.replace(/^['"]|['"]$/g, "")).trim();
+    const key = targetPath || p.file.path;
+    const prev = map.get(key);
+    const st = String(p.status || prev?.status || "reading").toLowerCase();
+    const curr = Number(p["current-page"]) || prev?.currentPage || 1;
+    const tot = Number(p["total-pages"]) || prev?.totalPages || 0;
+    const rawPct = String(p.progress || "").replace("%", "").trim();
+    const pct = tot > 0 ? Math.min(100, Math.round((curr / tot) * 100)) : (Number.isFinite(Number(rawPct)) && rawPct !== "" ? Math.round(Number(rawPct)) : (prev?.percentComplete || 0));
+    const ts = p["last-read"] ? Date.parse(String(p["last-read"])) : (p.file?.mtime?.toMillis?.() || 0);
+    map.set(key, {
+      path: key,
+      title: String(p.title || prev?.title || p.file.name.replace(/ - Notes$/i, "")),
+      author: String(p.author || prev?.author || ""),
+      status: st,
+      currentPage: curr,
+      totalPages: tot,
+      percentComplete: pct,
+      annotationsCount: Math.max(Number(p["highlights-count"]) || 0, prev?.annotationsCount || 0),
+      lastReadAt: Math.max(Number.isFinite(ts) ? ts : 0, prev?.lastReadAt || 0),
+      notePath: p.file.path,
+      coverColor: prev?.coverColor || "#f5e0dc",
+    });
+  }
+  return Array.from(map.values())
+    .filter((i) => i.status === "reading" || (i.lastReadAt > 0 && i.status !== "archived" && i.status !== "completed"))
+    .sort((a, b) => (b.lastReadAt || 0) - (a.lastReadAt || 0))
+    .slice(0, 3);
+}
+
+function renderContinueReading() {
+  readBody.empty();
+  const items = collectContinueReadingItems();
+  if (!items.length) {
+    readBody.createEl("div", {
+      cls: "lib-empty-text",
+      text: "No active books or papers queued yet. Open Library Dashboard or any PDF to track progress.",
+    });
+    return;
+  }
+  for (const item of items) {
+    const card = readBody.createDiv({ cls: "lib-continue-card" });
+    const spine = card.createDiv({ cls: "lib-book-spine" });
+    spine.style.backgroundColor = item.coverColor || "#f5e0dc";
+    const body = card.createDiv({ cls: "lib-continue-body" });
+    body.createEl("div", { cls: "lib-book-title", text: item.title });
+    const subParts = [item.author || "PDF / Book", item.annotationsCount + " marks"];
+    body.createEl("div", { cls: "lib-book-sub", text: subParts.join(" · ") });
+    const progRow = body.createDiv({ cls: "lib-progress-row" });
+    const track = progRow.createDiv({ cls: "lib-progress-track" });
+    const fill = track.createDiv({ cls: "lib-progress-fill" });
+    fill.style.width = item.percentComplete + "%";
+    progRow.createEl("span", {
+      cls: "lib-progress-label",
+      text: item.totalPages > 0 ? "p." + item.currentPage + "/" + item.totalPages + " (" + item.percentComplete + "%)" : item.percentComplete + "%",
+    });
+    const actRow = body.createDiv({ cls: "lib-card-actions" });
+    const resumeBtn = actRow.createEl("button", {
+      cls: "lin-btn primary lib-mini-btn",
+      text: item.currentPage > 1 ? "Resume p." + item.currentPage : "Open",
+    });
+    resumeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+      if (item.path.toLowerCase().endsWith(".pdf") && plugin && typeof plugin.openPdfAtPage === "function") {
+        plugin.openPdfAtPage(item.path, item.currentPage || 1);
+      } else {
+        const tgt = item.path.toLowerCase().endsWith(".pdf") && item.currentPage > 1 ? item.path + "#page=" + item.currentPage : (item.path || item.notePath);
+        app.workspace.openLinkText(tgt, "", false);
+      }
+    });
+    if (item.notePath) {
+      const noteBtn = actRow.createEl("button", { cls: "lin-btn lib-mini-btn", text: "Notes" });
+      noteBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        app.workspace.openLinkText(item.notePath, "", false);
+      });
+    }
+  }
+}
+
+// === 7c. 12-Week Vault Activity Heatmap (Updated In-Place) ===
+const hmWrap = shell.createDiv({ cls: "lin-heatmap-wrap" });
 const hmTitle = hmWrap.createDiv({ cls: "lin-card-title" });
 hmTitle.createSpan({ text: "12-Week Vault Activity Heatmap" });
 hmTitle.createSpan({ text: "Notes & Daily Logs" });
 
-const activityCounts = {};
-for (const p of allPages) {
-  const ds = p.file.mtime ? p.file.mtime.toFormat("yyyy-MM-dd") : null;
-  if (ds) activityCounts[ds] = (activityCounts[ds] || 0) + 1;
-  if (p.file.folder === "Daily Logs" && /^\d{4}-\d{2}-\d{2}$/.test(p.file.name)) {
-    activityCounts[p.file.name] = (activityCounts[p.file.name] || 0) + 2;
-  }
-}
-
 const hmGrid = hmWrap.createDiv({ cls: "lin-heatmap-grid" });
-const startDay = new Date(today);
-startDay.setDate(today.getDate() - 83);
+const hmCells = [];
 for (let w = 0; w < 12; w++) {
   const col = hmGrid.createDiv({ cls: "lin-heatmap-col" });
   for (let d = 0; d < 7; d++) {
-    const cur = new Date(startDay);
-    cur.setDate(startDay.getDate() + w * 7 + d);
-    const ds = fmtDate(cur);
-    const cnt = activityCounts[ds] || 0;
-    const lvl = cnt >= 6 ? "l4" : cnt >= 4 ? "l3" : cnt >= 2 ? "l2" : cnt >= 1 ? "l1" : "";
-    const cell = col.createDiv({ cls: `lin-hm-cell ${lvl}` });
-    cell.title = `${ds}: ${cnt} updates`;
+    const cell = col.createDiv({ cls: "lin-hm-cell" });
+    hmCells.push({ cell, dayOffset: w * 7 + d });
   }
 }
 
-// === 8. Multi-Tab Interactive Terminals (Obsidian + System) ===
+function updateMetricsAndCalendar({ scrollToToday = false } = {}) {
+  const allPages = dv.pages();
+  const allTasks = allPages.file.tasks;
+
+  // Date index & Calendar
+  buildDateIndex(allPages, allTasks);
+  renderMonth({ scrollToToday });
+
+  // Live Task Progress combining Dataview index + instant Inbox/Tasks.md count
+  let totalTasksCount = allTasks.length;
+  let doneTasksCount = allTasks.where((t) => t.completed).length;
+  const inboxLiveStats = parseInboxTaskStats(liveTasksRaw);
+  if (inboxLiveStats) {
+    const indexedInboxTasks = allTasks.where((t) => t.path === "Inbox/Tasks.md");
+    const indexedInboxTotal = indexedInboxTasks.length;
+    const indexedInboxDone = indexedInboxTasks.where((t) => t.completed).length;
+    totalTasksCount = Math.max(0, totalTasksCount - indexedInboxTotal + inboxLiveStats.total);
+    doneTasksCount = Math.max(0, doneTasksCount - indexedInboxDone + inboxLiveStats.done);
+  }
+  const openTasksCount = Math.max(0, totalTasksCount - doneTasksCount);
+  const pct = totalTasksCount ? Math.round((doneTasksCount / totalTasksCount) * 100) : 0;
+
+  const mlCount = dv.pages('"ML Systems"').length;
+  const projCount = dv.pages('"Projects"').length;
+  const inboxCount = dv.pages('"Inbox"').length;
+
+  kpiRefs.notes.valEl.textContent = String(allPages.length);
+  kpiRefs.notes.subEl.textContent = `${inboxCount} in Inbox`;
+  kpiRefs.progress.valEl.textContent = `${pct}%`;
+  kpiRefs.progress.subEl.textContent = `${doneTasksCount} done · ${openTasksCount} open`;
+  if (kpiRefs.progress.ringFg) {
+    const offset = kpiRefs.progress.circumference - (pct / 100) * kpiRefs.progress.circumference;
+    kpiRefs.progress.ringFg.setAttribute("stroke-dashoffset", offset.toFixed(1));
+  }
+  kpiRefs.ml.valEl.textContent = String(mlCount);
+  kpiRefs.proj.valEl.textContent = String(projCount);
+
+  // Knowledge Distribution
+  lcTotalSpan.textContent = `${allPages.length} notes`;
+  const domCounts = domRowRefs.map((d) => ({ ref: d, count: dv.pages(`"${d.folder}"`).length }));
+  const maxD = Math.max(1, ...domCounts.map((x) => x.count));
+  for (const x of domCounts) {
+    x.ref.fl.style.width = `${Math.max(3, Math.round((x.count / maxD) * 100))}%`;
+    const share = allPages.length ? Math.round((x.count / allPages.length) * 100) : 0;
+    x.ref.valEl.textContent = `${x.count} (${share}%)`;
+  }
+
+  // Curriculum Telemetry
+  for (const ref of telRowRefs) {
+    const count = dv.pages(`"${ref.folder}"`).length;
+    ref.fl.style.width = `${Math.min(100, Math.max(4, Math.round((count / ref.max) * 100)))}%`;
+    ref.valEl.textContent = `${count} / ${ref.max}`;
+  }
+
+  // 12-Week Activity Heatmap
+  const activityCounts = {};
+  for (const p of allPages) {
+    const ds = p.file.mtime ? p.file.mtime.toFormat("yyyy-MM-dd") : null;
+    if (ds) activityCounts[ds] = (activityCounts[ds] || 0) + 1;
+    if (p.file.folder === "Daily Logs" && /^\d{4}-\d{2}-\d{2}$/.test(p.file.name)) {
+      activityCounts[p.file.name] = (activityCounts[p.file.name] || 0) + 2;
+    }
+  }
+  const startDay = new Date(today);
+  startDay.setDate(today.getDate() - 83);
+  for (const item of hmCells) {
+    const cur = new Date(startDay);
+    cur.setDate(startDay.getDate() + item.dayOffset);
+    const ds = fmtDate(cur);
+    const cnt = activityCounts[ds] || 0;
+    const lvl = cnt >= 6 ? "l4" : cnt >= 4 ? "l3" : cnt >= 2 ? "l2" : cnt >= 1 ? "l1" : "";
+    item.cell.className = `lin-hm-cell ${lvl}`.trim();
+    item.cell.title = `${ds}: ${cnt} updates`;
+  }
+
+  return { noteCount: allPages.length, openTasksCount };
+}
+
+// Initial inbox load + metrics render BEFORE mounting stateful terminals
+await Promise.all([renderTaskWindow(), renderQuickNotes()]);
+renderContinueReading();
+const initialSummary = updateMetricsAndCalendar({ scrollToToday: true });
+
+// === 8. Multi-Tab Interactive Terminals (Mounted Once — Never Wiped by Refresh) ===
 const fs = require("fs");
 const os = require("os");
 const pathMod = require("path");
@@ -679,7 +1068,7 @@ function shortCwd(p) {
 
 function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placeholder, quickCmds, helpPath, restricted = false }) {
   if (helpPath) {
-    const lblRow = root.createDiv({ cls: "terminal-label-row" });
+    const lblRow = shell.createDiv({ cls: "terminal-label-row" });
     lblRow.createDiv({ cls: "terminal-section-label", text: label });
     const helpLink = lblRow.createEl("a", { cls: "terminal-help-link", text: "help" });
     helpLink.title = `Open ${pathMod.basename(helpPath, ".md")} in side pane`;
@@ -688,13 +1077,15 @@ function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placehold
       app.workspace.openLinkText(helpPath, "", "split");
     });
   } else {
-    root.createDiv({ cls: "terminal-section-label", text: label });
+    shell.createDiv({ cls: "terminal-section-label", text: label });
   }
 
-  const box = root.createDiv({ cls: `terminal-box ${cls}` });
+  const box = shell.createDiv({ cls: `terminal-box ${cls}` });
   const head = box.createDiv({ cls: "terminal-head" });
   const dots = head.createDiv({ cls: "terminal-dots" });
-  dots.createSpan(); dots.createSpan(); dots.createSpan();
+  dots.createSpan();
+  dots.createSpan();
+  dots.createSpan();
 
   const quickBar = head.createDiv({ cls: "terminal-quick" });
   const titleSpan = quickBar.createSpan({ text: shortCwd(defaultCwd) });
@@ -711,7 +1102,7 @@ function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placehold
   let activeTabId = null;
 
   function getActiveTab() {
-    return tabs.find(t => t.id === activeTabId) || tabs[0];
+    return tabs.find((t) => t.id === activeTabId) || tabs[0];
   }
 
   function renderTabs() {
@@ -723,7 +1114,7 @@ function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placehold
         const closeEl = tabEl.createSpan({ cls: "terminal-tab-close", text: "×" });
         closeEl.addEventListener("click", (e) => {
           e.stopPropagation();
-          const i = tabs.findIndex(x => x.id === t.id);
+          const i = tabs.findIndex((x) => x.id === t.id);
           if (i !== -1) tabs.splice(i, 1);
           if (activeTabId === t.id) activeTabId = tabs[Math.max(0, i - 1)].id;
           syncView();
@@ -778,7 +1169,7 @@ function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placehold
 
   function appendLog(tab, text, cls = "") {
     tab.logs.push({ text, cls });
-    if (tab.id === activeTabId) {
+    if (tab.id === activeTabId && outEl.isConnected) {
       outEl.createDiv({ cls, text });
       outEl.scrollTop = outEl.scrollHeight;
     }
@@ -800,7 +1191,7 @@ function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placehold
     appendLog(t, `${shortCwd(t.cwd)} $ ${cmd}`, "terminal-cmd-echo");
 
     const allowedRoots = [VAULT_ROOT];
-    const isAllowedPath = (p) => allowedRoots.some(r => p === r || p.startsWith(r + pathMod.sep));
+    const isAllowedPath = (p) => allowedRoots.some((r) => p === r || p.startsWith(r + pathMod.sep));
 
     if (/^cd(\s+.*)?$/.test(cmd)) {
       const rawArg = cmd.slice(2).trim();
@@ -845,8 +1236,9 @@ function createMultiTabTerminal({ label, cls, defaultCwd, welcomeText, placehold
       return;
     }
 
+    const baseEnv = typeof process !== "undefined" && process.env ? process.env : {};
     const env = {
-      ...process.env,
+      ...baseEnv,
       TERM: "xterm-256color",
       COLORTERM: "truecolor",
     };
@@ -901,7 +1293,7 @@ createMultiTabTerminal({
   cls: "obs-term",
   restricted: true,
   defaultCwd: VAULT_ROOT,
-  welcomeText: `vault: ${shortCwd(VAULT_ROOT)} (${allPages.length} notes · ${openTasks} open tasks)`,
+  welcomeText: `vault: ${shortCwd(VAULT_ROOT)} (${initialSummary.noteCount} notes · ${initialSummary.openTasksCount} open tasks)`,
   placeholder: "Run any shell command inside your vault (e.g. git status, ls, rg)...",
   quickCmds: [
     ["sync & push", "bash .obsidian/scripts/sync-vault.sh"],
@@ -928,3 +1320,64 @@ createMultiTabTerminal({
   ],
   helpPath: "Engineering & Study/Cheat Sheets/Linux & System Management Cheat Sheet.md",
 });
+
+// === 9. Intercept Dataview Auto-Refresh & Sync In-Place (Zero Reload / Zero Wipe) ===
+let refreshInFlight = false;
+let refreshQueued = false;
+
+async function softRefresh() {
+  if (refreshInFlight) {
+    refreshQueued = true;
+    return;
+  }
+  refreshInFlight = true;
+  try {
+    const scroller = getScroller();
+    const prevTop = scroller ? scroller.scrollTop : null;
+    await Promise.all([renderTaskWindow(), renderQuickNotes()]);
+    renderContinueReading();
+    updateMetricsAndCalendar({ scrollToToday: false });
+    if (scroller && prevTop !== null) {
+      scroller.scrollTop = prevTop;
+    }
+  } finally {
+    refreshInFlight = false;
+    if (refreshQueued) {
+      refreshQueued = false;
+      void softRefresh();
+    }
+  }
+}
+
+if (comp && typeof comp.render === "function") {
+  const origRender = comp.render.bind(comp);
+  comp.render = async () => {
+    if (!root.isConnected || !root.contains(shell)) {
+      return origRender();
+    }
+    await softRefresh();
+  };
+}
+
+if (comp && typeof comp.registerEvent === "function") {
+  const watchedPaths = new Set(["Inbox/Tasks.md", "Inbox/Quick Notes.md"]);
+  let inboxSyncTimer = null;
+
+  const scheduleInboxSync = (filePath) => {
+    const isLibrary = filePath && (filePath.startsWith("Library/") || filePath.toLowerCase().endsWith(".pdf"));
+    if (!watchedPaths.has(filePath) && !isLibrary) return;
+    window.clearTimeout(inboxSyncTimer);
+    inboxSyncTimer = window.setTimeout(() => {
+      void softRefresh();
+    }, 120);
+  };
+
+  comp.registerEvent(app.vault.on("modify", (file) => file && scheduleInboxSync(file.path)));
+  comp.registerEvent(app.vault.on("create", (file) => file && scheduleInboxSync(file.path)));
+  comp.registerEvent(app.vault.on("delete", (file) => file && scheduleInboxSync(file.path)));
+  comp.registerEvent(app.vault.on("rename", (file, oldPath) => {
+    if (file) scheduleInboxSync(file.path);
+    if (oldPath) scheduleInboxSync(oldPath);
+  }));
+  comp.register(() => window.clearTimeout(inboxSyncTimer));
+}
