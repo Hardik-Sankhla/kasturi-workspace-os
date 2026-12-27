@@ -46,6 +46,16 @@
                 "title": "Kasturi Studio"
               },
               {
+                "id": "dashboard-lib",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-library-sidebar",
+                  "state": {}
+                },
+                "icon": "book-open",
+                "title": "Library"
+              },
+              {
                 "id": "dashboard-bl",
                 "type": "leaf",
                 "state": {
@@ -176,6 +186,16 @@
                 "title": "Kasturi Studio"
               },
               {
+                "id": "study-lib",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-library-sidebar",
+                  "state": {}
+                },
+                "icon": "book-open",
+                "title": "Library"
+              },
+              {
                 "id": "study-bl",
                 "type": "leaf",
                 "state": {
@@ -302,6 +322,16 @@
                 },
                 "icon": "highlighter",
                 "title": "Kasturi Studio"
+              },
+              {
+                "id": "engineering-lib",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-library-sidebar",
+                  "state": {}
+                },
+                "icon": "book-open",
+                "title": "Library"
               },
               {
                 "id": "engineering-bl",
@@ -432,6 +462,16 @@
                 "title": "Kasturi Studio"
               },
               {
+                "id": "creative-split-lib",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-library-sidebar",
+                  "state": {}
+                },
+                "icon": "book-open",
+                "title": "Library"
+              },
+              {
                 "id": "creative-split-bl",
                 "type": "leaf",
                 "state": {
@@ -560,6 +600,16 @@
                 },
                 "icon": "highlighter",
                 "title": "Kasturi Studio"
+              },
+              {
+                "id": "pdf-reading-lib",
+                "type": "leaf",
+                "state": {
+                  "type": "kasturi-library-sidebar",
+                  "state": {}
+                },
+                "icon": "book-open",
+                "title": "Library"
               },
               {
                 "id": "pdf-reading-bl",
