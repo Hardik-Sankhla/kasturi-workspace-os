@@ -493,23 +493,19 @@ const subtitleEl = hLeft.createEl("div", {
 const hRight = header.createDiv({ cls: "lin-badge" });
 const badgeText = hRight.createSpan({ text: "Initializing..." });
 
-function decorateShareFlexBtn(btn, subLabel) {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("width", "12");
-  svg.setAttribute("height", "12");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2.2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  const p = document.createElementNS(ns, "path");
-  p.setAttribute("d", "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z");
-  svg.appendChild(p);
-  btn.appendChild(svg);
-  btn.createSpan({ cls: "kasturi-shareflex-tag", text: "ShareFlex" });
-  if (subLabel) btn.createSpan({ cls: "kasturi-shareflex-sub", text: subLabel });
+/* From Uiverse.io by yaroslavas2001 - https://uiverse.io/yaroslavas2001/lovely-fox-50 (MIT) */
+function buildKasturiFlexButton(parent, label = "Flex · Library", compact = false) {
+  const btn = parent.createEl("button", {
+    cls: compact ? "kasturi-flex-btn is-compact" : "kasturi-flex-btn",
+  });
+  btn.type = "button";
+  const wrap = btn.createDiv({ cls: "kasturi-flex-wrap" });
+  wrap.createSpan({ cls: "kasturi-flex-text", text: label });
+  for (let i = 1; i <= 6; i++) {
+    const fl = wrap.createDiv({ cls: `kasturi-flex-flower kf-${i}` });
+    for (const pCls of ["p1", "p2", "p3", "p4"]) fl.createDiv({ cls: `kasturi-flex-petal ${pCls}` });
+  }
+  return btn;
 }
 
 // Primary Navigation & Creation Actions
@@ -548,8 +544,8 @@ const actionSpecs = [
     onClick: () => app.workspace.openLinkText("Library/Library Tracker.base", "", false),
   },
   {
-    label: "Wrapped",
-    shareflex: true,
+    label: "Flex · Library",
+    flex: true,
     onClick: () => void openShareStudio({ mode: "reading" }),
   },
   {
@@ -573,11 +569,9 @@ const actionSpecs = [
 ];
 
 for (const spec of actionSpecs) {
-  const btn = actions.createEl("button", {
-    cls: spec.shareflex ? "kasturi-shareflex-btn" : spec.primary ? "lin-btn primary" : "lin-btn",
-    text: spec.shareflex ? "" : spec.label,
-  });
-  if (spec.shareflex) decorateShareFlexBtn(btn, spec.label);
+  const btn = spec.flex
+    ? buildKasturiFlexButton(actions, spec.label)
+    : actions.createEl("button", { cls: spec.primary ? "lin-btn primary" : "lin-btn", text: spec.label });
   btn.addEventListener("click", (e) => {
     e.preventDefault();
     spec.onClick();
@@ -686,12 +680,7 @@ function renderInsightsAndDeliverables(items) {
   const obsCard = obsAndDeliverablesRow.createDiv({ cls: "lin-card" });
   const obsHead = obsCard.createDiv({ cls: "lin-card-title" });
   obsHead.createSpan({ text: "Observations & Milestones" });
-  const shareMini = obsHead.createEl("button", { cls: "kasturi-shareflex-btn is-compact" });
-  decorateShareFlexBtn(shareMini, "Milestones");
-  shareMini.addEventListener("click", (e) => {
-    e.preventDefault();
-    void openShareStudio({ mode: "reading" });
-  });
+  obsHead.createSpan({ cls: "lin-tag purple", text: "Research Studio" });
 
   const obsCounts = { claim: 0, evidence: 0, method: 0, question: 0, limitation: 0, note: 0 };
   for (const it of items) {

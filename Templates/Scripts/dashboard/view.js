@@ -193,23 +193,19 @@ async function openKasturiShareStudio(mode = "dual") {
   }
 }
 
-function decorateShareFlexBtn(btn, subLabel) {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("width", "12");
-  svg.setAttribute("height", "12");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2.2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  const p = document.createElementNS(ns, "path");
-  p.setAttribute("d", "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z");
-  svg.appendChild(p);
-  btn.appendChild(svg);
-  btn.createSpan({ cls: "kasturi-shareflex-tag", text: "ShareFlex" });
-  if (subLabel) btn.createSpan({ cls: "kasturi-shareflex-sub", text: subLabel });
+/* From Uiverse.io by yaroslavas2001 - https://uiverse.io/yaroslavas2001/lovely-fox-50 (MIT) */
+function buildKasturiFlexButton(parent, label = "Flex", compact = false) {
+  const btn = parent.createEl("button", {
+    cls: compact ? "kasturi-flex-btn is-compact" : "kasturi-flex-btn",
+  });
+  btn.type = "button";
+  const wrap = btn.createDiv({ cls: "kasturi-flex-wrap" });
+  wrap.createSpan({ cls: "kasturi-flex-text", text: label });
+  for (let i = 1; i <= 6; i++) {
+    const fl = wrap.createDiv({ cls: `kasturi-flex-flower kf-${i}` });
+    for (const pCls of ["p1", "p2", "p3", "p4"]) fl.createDiv({ cls: `kasturi-flex-petal ${pCls}` });
+  }
+  return btn;
 }
 
 // === 2. Interactive Action Bar ===
@@ -219,19 +215,17 @@ const btns = [
   { label: "+ Quick Capture", cmd: "quickadd:choice:quick-capture-inbox" },
   { label: "Search Vault", cmd: "global-search:open" },
   { label: "Kanban", path: "Kanban Dashboard.md" },
-  { label: "ML Systems", path: "ML Systems/ML Systems Dashboard.md" },
-  { label: "Engineering", path: "Engineering & Study/Engineering Dashboard.md" },
-  { label: "Career", path: "Career & Jobs/Career Dashboard.md" },
-  { label: "Library", path: "Library/Library Dashboard.md" },
+  { label: "ML Systems", path: "ML Systems Dashboard.md" },
+  { label: "Engineering", path: "Engineering Dashboard.md" },
+  { label: "Career", path: "Career Dashboard.md" },
+  { label: "Library", path: "Library Dashboard.md" },
   { label: "Showcase", path: "Notebook Showcase.md" },
-  { label: "Card", shareflex: true, onClick: () => void openKasturiShareStudio("dual") },
+  { label: "Flex", flex: true, onClick: () => void openKasturiShareStudio("dual") },
 ];
 for (const b of btns) {
-  const el = actions.createEl("button", {
-    cls: b.shareflex ? "kasturi-shareflex-btn" : b.primary ? "lin-btn primary" : "lin-btn",
-    text: b.shareflex ? "" : b.label,
-  });
-  if (b.shareflex) decorateShareFlexBtn(el, b.label);
+  const el = b.flex
+    ? buildKasturiFlexButton(actions, b.label)
+    : actions.createEl("button", { cls: b.primary ? "lin-btn primary" : "lin-btn", text: b.label });
   el.addEventListener("click", (e) => {
     e.preventDefault();
     if (b.onClick) b.onClick();
@@ -856,7 +850,7 @@ hubTitle.createSpan({ text: "Direct Links" });
 const hubBody = hubCard.createDiv({ cls: "lin-card-body" });
 
 const hubs = [
-  { title: "Personal Library & Reading OS", path: "Library/Library Dashboard.md", tag: "LIBRARY", tone: "purple" },
+  { title: "Personal Library & Reading OS", path: "Library Dashboard.md", tag: "LIBRARY", tone: "purple" },
   { title: "ML Systems Master Index", path: "ML Systems/ML Systems Master Index.md", tag: "INDEX", tone: "blue" },
   { title: "Systems Study Guide", path: "ML Systems/Documentation/Systems Study Guide.md", tag: "REPO", tone: "amber" },
   { title: "Rust Roadmap & Checklist", path: "Engineering & Study/Rust/Rust Roadmap.md", tag: "RUST", tone: "green" },
@@ -879,21 +873,13 @@ const readHead = readCard.createDiv({ cls: "lin-card-title" });
 readHead.createSpan({ text: "Continue Reading & Research" });
 const readActions = readHead.createDiv({ cls: "lib-card-actions" });
 const readObsBadge = readActions.createEl("span", { cls: "lin-tag purple", text: "0 observations" });
-const readShareBtn = readActions.createEl("button", {
-  cls: "kasturi-shareflex-btn is-compact",
-});
-decorateShareFlexBtn(readShareBtn, "Reading");
-readShareBtn.addEventListener("click", (e) => {
-  e.preventDefault();
-  void openKasturiShareStudio("reading");
-});
 const readHeadRight = readActions.createEl("button", {
   cls: "lin-btn lib-mini-btn",
   text: "Open Library →",
 });
 readHeadRight.addEventListener("click", (e) => {
   e.preventDefault();
-  app.workspace.openLinkText("Library/Library Dashboard.md", "", false);
+  app.workspace.openLinkText("Library Dashboard.md", "", false);
 });
 const readBody = readCard.createDiv({ cls: "lib-home-shelf" });
 
