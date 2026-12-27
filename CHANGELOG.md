@@ -5,6 +5,16 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.1.0] — 2026-12-28 *(Personal Library OS, Root Dashboards & Unified UI/UX Redesign)*
+
+### Added & Redesigned
+- **Root Dashboards & Unnumbered Explorer Priority:** Placed `Dashboard.md`, `Library Dashboard.md`, and `Kanban Dashboard.md` at vault root while ordering `Library/`, `Daily Logs/`, `Inbox/`, `Projects/`, `ML Systems/`, `Engineering & Study/`, `Career & Jobs/`, and `Templates/` logically via `[data-kpath]` with zero numeric prefixes.
+- **Personal Library OS (`Library Dashboard.md` & `Library/Library Tracker.base`):** Added `Templates/Scripts/library-dashboard/view.js`, `Templates/Library Book Note.md`, live Continue Reading integration inside `Dashboard.md`, and seamless Right Sidebar docking.
+- **Unified Kasturi Button System & Cherry Blossom `Flex`:** Standardized all dashboard and studio controls onto `30px` / `6px` tokens (`erp-dashboard.css` & `kasturi-pdf-studio/styles.css`), placed one primary **Cherry Blossom `Flex`** trigger on `Dashboard.md` with contextual `Flex` buttons on `Library Dashboard.md`, `Kanban Dashboard.md`, and the Right Sidebar (PNG cards + GitHub README SVG exports).
+- **Synced Bundled Theme & Plugin (`Kasturi 1.1.0` & `kasturi-pdf-studio 1.1.0`):** Updated `.obsidian/themes/Kasturi/theme.css` (`~89.6 KB`, zero `!important`, zero `:has()`, WCAG AA Light contrast, `72ch` note measure, responsive tables) and `.obsidian/plugins/kasturi-pdf-studio/` (docked Right Sidebar `Library` + `Studio`, compact two-tier floating popover, Deliverables exporters, Shareables Studio).
+
+---
+
 ## [v1.0.3] — 2026-12-26 *(Sub-90 KB Kasturi 1.0.2 Theme Sync)*
 
 - Updated bundled **Kasturi `1.0.2`** theme (`.obsidian/themes/Kasturi/`): compacted `theme.css` cleanly below `90 KB` (`~89.2 KB`) while preserving 100% style parity and Kasturi visual checks.

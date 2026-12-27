@@ -450,8 +450,6 @@ for (const cd of colDefs) {
     sel.createEl("option", { value: b.path, text: b.name });
   }
   const addBtn = addRow.createEl("button", { cls: "lin-btn primary", text: "Add" });
-  addBtn.style.padding = "4px 10px";
-  addBtn.style.fontSize = "0.78em";
 
   const doAdd = async () => {
     const val = addInput.value.trim();

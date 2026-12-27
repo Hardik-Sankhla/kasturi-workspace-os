@@ -10,9 +10,10 @@ Made with ❤️ &amp; 🌸 by **[Hardik Sankhla](https://github.com/Hardik-Sank
 A cohesive Obsidian engineering, research, and deep-reading workspace built on the **[Kasturi](https://github.com/Hardik-Sankhla/obsidian-kasturi)** theme and **[Kasturi Research & PDF Studio](https://github.com/Hardik-Sankhla/kasturi-pdf-studio)** (`kasturi-pdf-studio`).
 
 ### What's Inside v1.1.0
-- **Bento & Kanban Productivity Dashboards:** Interactive task tracking, dual terminals, 12-week heatmap, calendar, and drag-and-drop Kanban across 5 boards.
-- **Personal Library & Research OS ([`Library Dashboard.md`](./Library%20Dashboard.md)):** Offline PDF reading progress + auto-resume, structured research observations (`Claim`, `Evidence`, `Method`, `Question`, `Limitation`), two-way fenced Companion Notes, `.base` tracker (`Library/Library Tracker.base`), and 1-click **Synthesis Matrix**, **Flashcards**, and **Annotated Bibliography** exporters.
-- **Social Shareables & GitHub Profile Studio:** Render high-res PNG Reading Wrapped & Workspace Flex cards (`16:9`, `1:1`, `9:16`) plus copy-ready Dark/Light GitHub `{profile}/README.md` SVGs directly from any dashboard.
+- **Root-Level Dashboards & Clean Folder Hierarchy:** [`Dashboard.md`](./Dashboard.md), [`Library Dashboard.md`](./Library%20Dashboard.md), and [`Kanban Dashboard.md`](./Kanban%20Dashboard.md) live cleanly at the vault root, while core folders (`Library/`, `Daily Logs/`, `Inbox/`, `Projects/`, `ML Systems/`, `Engineering & Study/`, `Career & Jobs/`, `Templates/`) order automatically via `[data-kpath]` with zero numeric prefixes.
+- **Bento & Kanban Productivity Dashboards:** Interactive task tracking, dual terminals, 12-week heatmap, calendar, unified `30px` / `6px` controls, and drag-and-drop Kanban across 5 boards.
+- **Personal Library & Research OS ([`Library Dashboard.md`](./Library%20Dashboard.md)):** Offline PDF reading progress + auto-resume, permanent docked **Kasturi Library** & **Kasturi Studio** right-sidebar tabs, structured research observations (`Claim`, `Evidence`, `Method`, `Question`, `Limitation`), two-way fenced Companion Notes, `.base` tracker (`Library/Library Tracker.base`), and 1-click **Synthesis Matrix**, **Flashcards**, and **Annotated Bibliography** exporters.
+- **Social Shareables & Cherry Blossom `Flex` Studio:** A single primary **Cherry Blossom `Flex`** trigger on `Dashboard.md` plus contextual `Flex` buttons inside `Library Dashboard.md`, `Kanban Dashboard.md`, and the Right Sidebar launch high-res PNG flex cards (`16:9`, `1:1`, `9:16`) and Dark/Light GitHub `{profile}/README.md` SVGs.
 
 ---
 
@@ -71,6 +72,6 @@ git clone --depth 1 https://github.com/Hardik-Sankhla/kasturi-workspace-os.git "
 ---
 
 <p align="center">
-  <strong>Kasturi 🌸 — Official Obsidian Theme</strong> · v1.0.3 (<a href="./CHANGELOG.md">Changelog</a>)<br/>
+  <strong>Kasturi 🌸 — Official Obsidian Theme</strong> · v1.1.0 (<a href="./CHANGELOG.md">Changelog</a>)<br/>
   Made with ❤️ &amp; 🌸 by <a href="https://github.com/Hardik-Sankhla">Hardik Sankhla</a> (<a href="https://github.com/Hardik-Sankhla">https://github.com/Hardik-Sankhla</a>) · <a href="./LICENSE">MIT License</a>.
 </p>
