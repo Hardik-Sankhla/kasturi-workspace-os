@@ -177,42 +177,52 @@ if (comp && typeof comp.registerInterval === "function") {
 }
 
 async function openKasturiShareStudio(mode = "dual") {
-  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
-  if (plugin && typeof plugin.openSidebarTab === "function") {
-    const docked = await plugin.openSidebarTab("share", { mode });
-    if (docked) return;
-  }
   try {
     const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
     const openStudio = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
     openStudio({ mode });
     return;
   } catch (_) {}
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
   if (plugin && typeof plugin.openShareableModal === "function") {
-    await plugin.openShareableModal({ mode });
+    await plugin.openShareableModal({ mode, popout: true });
   } else {
     new Notice("Shareable Studio script not found.");
   }
 }
 
-/* From Uiverse.io by yaroslavas2001 - https://uiverse.io/yaroslavas2001/lovely-fox-50 (MIT) */
-function buildKasturiFlexButton(parent, label = "Flex", compact = false) {
-  const btn = parent.createEl("button", {
-    cls: compact ? "kasturi-flex-btn is-compact" : "kasturi-flex-btn",
-  });
+function buildKasturiShareButton(parent, label = "Share Card") {
+  const btn = parent.createEl("button", { cls: "kasturi-share-btn" });
   btn.type = "button";
-  const wrap = btn.createDiv({ cls: "kasturi-flex-wrap" });
-  wrap.createSpan({ cls: "kasturi-flex-text", text: label });
-  for (let i = 1; i <= 6; i++) {
-    const fl = wrap.createDiv({ cls: `kasturi-flex-flower kf-${i}` });
-    for (const pCls of ["p1", "p2", "p3", "p4"]) fl.createDiv({ cls: `kasturi-flex-petal ${pCls}` });
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of [
+    ["circle", { cx: "18", cy: "5", r: "3" }],
+    ["circle", { cx: "6", cy: "12", r: "3" }],
+    ["circle", { cx: "18", cy: "19", r: "3" }],
+    ["line", { x1: "8.59", x2: "15.42", y1: "13.51", y2: "17.49" }],
+    ["line", { x1: "15.41", x2: "8.59", y1: "6.51", y2: "10.49" }],
+  ]) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.appendChild(el);
   }
+  btn.appendChild(svg);
+  btn.createSpan({ text: label });
   return btn;
 }
 
-// Primary Cherry Blossom "Flex" inside top-right header beside clock & timer
-const heroFlexBtn = buildKasturiFlexButton(hTopRow, "Flex");
-heroFlexBtn.addEventListener("click", (e) => {
+// Editorial Share button inside top-right header beside clock & timer
+const heroShareBtn = buildKasturiShareButton(hTopRow, "Share Card");
+heroShareBtn.addEventListener("click", (e) => {
   e.preventDefault();
   void openKasturiShareStudio("dual");
 });
@@ -980,27 +990,62 @@ function collectContinueReadingItems() {
       coverColor: prev?.coverColor || "#f5e0dc",
     });
   }
-  return Array.from(map.values())
+  const all = Array.from(map.values());
+  const active = all
     .filter((i) => i.status === "reading" || (i.lastReadAt > 0 && i.status !== "archived" && i.status !== "completed"))
     .sort((a, b) => (b.lastReadAt || 0) - (a.lastReadAt || 0))
     .slice(0, 3);
+  if (active.length) return { mode: "active", items: active };
+
+  // Fallback: surface queued or vault PDFs dynamically instead of an empty placeholder box
+  const vaultPdfs = (app.vault.getFiles?.() || [])
+    .filter((f) => String(f.extension || "").toLowerCase() === "pdf")
+    .sort((a, b) => {
+      const aPri = a.path.startsWith("Library/") || a.path.startsWith("ML Systems/") ? 0 : 1;
+      const bPri = b.path.startsWith("Library/") || b.path.startsWith("ML Systems/") ? 0 : 1;
+      return aPri - bPri || a.path.localeCompare(b.path);
+    });
+  for (const f of vaultPdfs) {
+    if (!map.has(f.path)) {
+      map.set(f.path, {
+        path: f.path,
+        title: f.basename || f.name.replace(/\.pdf$/i, ""),
+        author: f.parent?.path && f.parent.path !== "/" ? f.parent.path : "PDF / Paper",
+        status: "unread",
+        currentPage: 1,
+        totalPages: 0,
+        percentComplete: 0,
+        annotationsCount: 0,
+        lastReadAt: 0,
+        notePath: "",
+        coverColor: "#f5e0dc",
+      });
+    }
+  }
+  const ready = Array.from(map.values())
+    .filter((i) => i.status !== "archived")
+    .slice(0, 3);
+  return { mode: "ready", items: ready };
 }
 
 function renderContinueReading() {
   readBody.empty();
   const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  const { mode, items } = collectContinueReadingItems();
+  if (!items.length) {
+    readCard.style.display = "none";
+    return;
+  }
+  readCard.style.display = "";
+  const titleSpan = readHead.querySelector("span");
+  if (titleSpan) titleSpan.textContent = mode === "ready" ? "Ready to Read & Research" : "Continue Reading & Research";
   if (plugin && typeof plugin.getLibrarySummary === "function") {
     const summary = plugin.getLibrarySummary() || [];
     const totalObs = summary.reduce((s, it) => s + (it.annotationsCount || 0), 0);
-    readObsBadge.textContent = `${totalObs} highlight${totalObs === 1 ? "" : "s"}`;
-  }
-  const items = collectContinueReadingItems();
-  if (!items.length) {
-    readBody.createEl("div", {
-      cls: "lib-empty-text",
-      text: "No active books or papers queued yet. Open Library Dashboard or any PDF to track progress.",
-    });
-    return;
+    readObsBadge.textContent =
+      totalObs > 0 ? `${totalObs} highlight${totalObs === 1 ? "" : "s"}` : `${items.length} queued`;
+  } else {
+    readObsBadge.textContent = `${items.length} queued`;
   }
   for (const item of items) {
     const card = readBody.createDiv({ cls: "lib-continue-card" });

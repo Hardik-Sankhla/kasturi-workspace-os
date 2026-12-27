@@ -290,31 +290,47 @@ hLeft.createDiv({ cls: "lin-greeting", text: "Kanban Dashboard" });
 hLeft.createDiv({ cls: "lin-date", text: "Drag & drop cards, add tasks to any board, and sync live with all 5 sub-boards" });
 
 const hRight = header.createDiv({ cls: "lin-header-right" });
-/* From Uiverse.io by yaroslavas2001 - https://uiverse.io/yaroslavas2001/lovely-fox-50 (MIT) */
-const shareBtn = hRight.createEl("button", { cls: "kasturi-flex-btn" });
+const shareBtn = hRight.createEl("button", { cls: "kasturi-share-btn" });
 shareBtn.type = "button";
 {
-  const wrap = shareBtn.createDiv({ cls: "kasturi-flex-wrap" });
-  wrap.createSpan({ cls: "kasturi-flex-text", text: "Flex · Sprint" });
-  for (let i = 1; i <= 6; i++) {
-    const fl = wrap.createDiv({ cls: `kasturi-flex-flower kf-${i}` });
-    for (const pCls of ["p1", "p2", "p3", "p4"]) fl.createDiv({ cls: `kasturi-flex-petal ${pCls}` });
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of [
+    ["circle", { cx: "18", cy: "5", r: "3" }],
+    ["circle", { cx: "6", cy: "12", r: "3" }],
+    ["circle", { cx: "18", cy: "19", r: "3" }],
+    ["line", { x1: "8.59", x2: "15.42", y1: "13.51", y2: "17.49" }],
+    ["line", { x1: "15.41", x2: "8.59", y1: "6.51", y2: "10.49" }],
+  ]) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.appendChild(el);
   }
+  shareBtn.appendChild(svg);
+  shareBtn.createSpan({ text: "Share Sprint" });
 }
 shareBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   const { totalCards, totalDone } = parseBoardsFromCache();
-  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
-  if (plugin && typeof plugin.openSidebarTab === "function") {
-    const docked = await plugin.openSidebarTab("share", { mode: "workspace", tasksDone: totalDone, tasksTotal: totalCards });
-    if (docked) return;
-  }
   try {
     const raw = await app.vault.adapter.read("Templates/Scripts/shareables/studio.js");
     const openStudio = new Function("app", "dv", "Notice", raw)(app, dv, Notice);
     openStudio({ mode: "workspace", tasksDone: totalDone, tasksTotal: totalCards });
-  } catch (err) {
-    new Notice("Unable to open Shareable Studio: " + err.message);
+    return;
+  } catch (_) {}
+  const plugin = app?.plugins?.plugins?.["kasturi-pdf-studio"];
+  if (plugin && typeof plugin.openShareableModal === "function") {
+    await plugin.openShareableModal({ mode: "workspace", tasksDone: totalDone, tasksTotal: totalCards, popout: true });
+  } else {
+    new Notice("Shareable Studio script not found.");
   }
 });
 
