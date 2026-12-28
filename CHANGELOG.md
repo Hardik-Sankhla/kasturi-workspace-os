@@ -5,6 +5,14 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.1.2] — 2026-12-28 *(Large-PDF Zero-Lag Engine & Clean File Explorer Tree)*
+
+### Fixed & Synced
+- **Removed File Explorer Vertical Guide Lines &amp; Subfolder Arrows (`.obsidian/themes/Kasturi/theme.css`, `.obsidian/snippets/erp-dashboard.css`):** Removed `border-inline-start` vertical guide lines when folders expand, hid nested `.collapse-icon` chevrons at all folder depths, and removed all `:has()` selectors from `erp-dashboard.css`.
+- **Synced `Kasturi PDF Studio 1.1.2` Zero-Lag Hotfix:** Eliminated `revealLeaf` focus-stealing loops, stopped `.md` disk rewrites and full-vault metadata scans on PDF page scroll (`5.1 ms` / 100 pages on 2,020-page PDFs), fixed sidebar-to-main-pane `openPdfAtPage`, and replaced GPU `filter: sepia(...)` canvas shaders with a zero-shader warm vellum tint.
+
+---
+
 ## [v1.1.1] — 2026-12-28 *(One-Stop `☰` Command Navigator, Live Cursor Glimpse & Vault Parity)*
 
 ### Added & Synced
