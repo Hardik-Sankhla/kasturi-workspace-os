@@ -9,11 +9,12 @@ Made with ❤️ &amp; 🌸 by **[Hardik Sankhla](https://github.com/Hardik-Sank
 
 A cohesive Obsidian engineering, research, and deep-reading workspace built on the **[Kasturi](https://github.com/Hardik-Sankhla/obsidian-kasturi)** theme and **[Kasturi Research & PDF Studio](https://github.com/Hardik-Sankhla/kasturi-pdf-studio)** (`kasturi-pdf-studio`).
 
-### What's Inside v1.1.0
+### What's Inside v1.1.1
+- **One-Stop Right Sidebar (`☰` Navigator &amp; Live Cursor Glimpse) + Leftmost `↩` Layout Reset:** Click the 3-line `☰` toggle inside `Kasturi Studio` to glide across **HOME**, **LIBRARY**, **KANBAN**, **KASTURI**, **SYSTEMS**, **ENG &amp; CAREER**, **READING &amp; NOTES**, and **APPEARANCE** — hovering any item previews live telemetry, library progress, clickable notes, or 1-click theme/stationery controls before opening. Need a clean reset? Click the top-leftmost **↩ Reset Default Layout** ribbon icon anytime to restore default `Files`, `Dashboard.md`, and Right Sidebar panels.
 - **Root-Level Dashboards &amp; Arrow-Free Monochrome Explorer:** [`Dashboard.md`](./Dashboard.md), [`Library Dashboard.md`](./Library%20Dashboard.md), [`Kanban Dashboard.md`](./Kanban%20Dashboard.md), and domain dashboards live cleanly at the vault root, while core folders (`Library/`, `Daily Logs/`, `Inbox/`, `Projects/`, `ML Systems/`, `Engineering & Study/`, `Career & Jobs/`, `Templates/`) order automatically via `[data-kpath]` with unified warm Kasturi monochrome folder icons.
 - **Kasturi Ecosystem Project Hub (`Projects/Kasturi/`):** First-class project hub (`00_INDEX.md`), dedicated Kanban board (`Kasturi Kanban.md`, synced live in `Kanban Dashboard.md`), and `Release & Feature Log.md` wired directly into `Dashboard.md` telemetry, Quick Hubs, and `Projects/Projects & Ideas.base` so you can track releases, community submissions, and upcoming milestones right inside Obsidian.
 - **Bento &amp; Kanban Productivity Dashboards:** Interactive task tracking (with inline Markdown rendering), dynamically populated Continue Reading shelf, dual terminals, 12-week heatmap, calendar, unified `30px` / `7px` controls, and drag-and-drop Kanban across master boards.
-- **Calm Context-Aware Right Sidebar &amp; Personal Library OS ([`Library Dashboard.md`](./Library%20Dashboard.md)):** Offline PDF reading progress + auto-resume, permanent **Kasturi Library** (`All | Reading | Done` + slim telemetry strip) &amp; context-aware **Kasturi Studio** (`Reading &amp; Notes` clickable rows/quote clipper on Markdown vs `Annotate | Notes` + inline `4-pill` status bar on PDFs) right-sidebar tabs, structured observations (`Claim`, `Evidence`, `Method`, `Question`, `Limitation`), companion notes, `.base` tracker (`Library/Library Tracker.base`), and **Synthesis Matrix**, **Flashcards**, and **Annotated Bibliography** exporters.
+- **Calm Context-Aware Right Sidebar &amp; Personal Library OS ([`Library Dashboard.md`](./Library%20Dashboard.md)):** Offline PDF reading progress + auto-resume, permanent **Kasturi Library** (`All | Reading | Done` + slim telemetry strip) &amp; context-aware **Kasturi Studio** (`Reading &amp; Notes` clickable rows/quote clipper on Markdown vs `Annotate | Notes` w/ `Matrix | Cards | Bib` strip + inline `4-pill` status bar on PDFs) right-sidebar tabs, structured observations (`Claim`, `Evidence`, `Method`, `Question`, `Limitation`), companion notes, `.base` tracker (`Library/Library Tracker.base`), and **Synthesis Matrix**, **Flashcards**, and **Annotated Bibliography** exporters.
 - **Centered Wide Share Studio (`Share`):** Unified `30px` `.kasturi-share-btn` header triggers across all 6 dashboards launch a centered wide curved popup (`860px`, `16px` radius) generating high-res PNG social cards (`16:9`, `1:1`, `9:16`) and Dark/Light GitHub `{profile}/README.md` SVGs.
 
 ---
@@ -77,6 +78,6 @@ git clone --depth 1 https://github.com/Hardik-Sankhla/kasturi-workspace-os.git "
 ---
 
 <p align="center">
-  <strong>Kasturi 🌸 — Official Obsidian Theme</strong> · v1.1.0 (<a href="./CHANGELOG.md">Changelog</a>)<br/>
+  <strong>Kasturi 🌸 — Official Obsidian Theme</strong> · v1.1.1 (<a href="./CHANGELOG.md">Changelog</a>)<br/>
   Made with ❤️ &amp; 🌸 by <a href="https://github.com/Hardik-Sankhla">Hardik Sankhla</a> (<a href="https://github.com/Hardik-Sankhla">https://github.com/Hardik-Sankhla</a>) · <a href="./LICENSE">MIT License</a>.
 </p>

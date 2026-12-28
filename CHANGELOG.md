@@ -5,6 +5,15 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.1.1] — 2026-12-28 *(One-Stop `☰` Command Navigator, Live Cursor Glimpse & Vault Parity)*
+
+### Added & Synced
+- **One-Stop Right Sidebar w/ `☰` Selector &amp; Cursor Glimpse (`Kasturi PDF Studio 1.1.1`):** Upgraded docked right sidebar with a 3-line `☰` navigator (`HOME`, `LIBRARY`, `KANBAN`, `KASTURI`, `SYSTEMS`, `ENG &amp; CAREER`, `READING &amp; NOTES`, `APPEARANCE`) updating a live preview card under the cursor with telemetry, clickable library/note links, and 1-click **Appearance Studio** controls (`Dusk`, `Midnight`, `Vellum`, `Alabaster`, paper styles, petals, `Open Share Studio`).
+- **Leftmost `↩` Reset Default Layout Ribbon Action (`theme.css 1.1.1` &amp; `kasturi-pdf-studio 1.1.1`):** Pinned a curved reset-arrow button at the top of the leftmost Obsidian ribbon and Command Palette (`Reset workspace layout to default`) to restore default left, main, and right splits in one click.
+- **Synced Theme, Plugin, Media &amp; Project Tracker:** Updated bundled `Kasturi 1.1.1` (`~88.8 KB`), `kasturi-pdf-studio 1.1.1`, `.github/` showcase media, and `Projects/Kasturi/` release tracker (`v1.1.1`).
+
+---
+
 ## [v1.1.0] — 2026-12-28 *(Personal Library OS, Root Dashboards & Unified UI/UX Redesign)*
 
 ### Added & Redesigned

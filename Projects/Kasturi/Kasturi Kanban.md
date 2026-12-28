@@ -12,17 +12,18 @@ tags: [projects, kasturi, kanban]
 
 ## In Progress
 
-- [ ] Monitor user feedback & incoming issues on `1.1.0` releases #kasturi #ops
+- [ ] Monitor user feedback & incoming issues on `1.1.1` releases #kasturi #ops
 - [ ] Track real-world PDF annotations & companion notes telemetry in `Daily Logs` #kasturi #library
 
 ## Review & Community
 
-- [ ] Submit `obsidian-kasturi` (`1.1.0`) to `obsidianmd/obsidian-releases` theme directory #kasturi #release
-- [ ] Submit `kasturi-pdf-studio` (`1.1.0`) to `obsidianmd/obsidian-releases` plugin directory #kasturi #release
+- [ ] Submit `obsidian-kasturi` (`1.1.1`) to `obsidianmd/obsidian-releases` theme directory #kasturi #release
+- [ ] Submit `kasturi-pdf-studio` (`1.1.1`) to `obsidianmd/obsidian-releases` plugin directory #kasturi #release
 - [ ] Share `LAUNCH_KIT.md` gallery & 60fps walkthroughs on `r/ObsidianMD` and Obsidian Discord #kasturi #launch
 
 ## Shipped
 
+- [x] Ship `v1.1.1` (`☰` One-Stop Navigator + Live Cursor Glimpse, Leftmost `↩` Reset Layout, Multi-Vault Parity) across all 3 Kasturi repos #kasturi #release
 - [x] Publish `v1.1.0` GitHub releases & SLSA provenance across all 3 Kasturi repos #kasturi #release
 - [x] Redesign entire Right Sidebar (`Reading & Notes`, `Kasturi Library`, native panes & `<select>` contrast fix) #kasturi #ui
 - [x] Unify all 6 dashboards onto identical header/KPI scale, `30px` controls & centered wide Share popup #kasturi #ux

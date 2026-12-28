@@ -1,7 +1,7 @@
 ---
 domain: "Projects"
 status: active
-version: "1.1.0"
+version: "1.1.1"
 tags: [projects, kasturi, changelog, releases]
 ---
 
@@ -15,6 +15,7 @@ Chronological engineering & release log synchronized across [`obsidian-kasturi`]
 
 | Release | Date | Theme (`theme.css`) | Plugin (`kasturi-pdf-studio`) | Highlights |
 | :--- | :--- | :--- | :--- | :--- |
+| **`v1.1.1`** | 2026-12-28 | `1.1.1` (`88.8 KB`, `0 !important`) | `1.1.1` (ES modules + SLSA) | One-Stop `☰` Command Navigator + live Cursor Glimpse (`HOME`, `LIBRARY`, `KANBAN`, `KASTURI`, `SYSTEMS`, `ENG & CAREER`, `READING & NOTES`, `APPEARANCE`), leftmost `↩` Reset Default Layout ribbon action, `Notes` deliverables strip, repaired `vault-private` parity |
 | **`v1.1.0`** | 2026-12-28 | `1.1.0` (`88.5 KB`, `0 !important`) | `1.1.0` (ES modules + SLSA) | Personal Library OS, calm context-aware Right Sidebar (`Reading & Notes` / 4-pill `Kasturi Studio` / slim `Kasturi Library`), native inspector pane & `<select>` Dark/Light fix, centered wide curved `Share` popup (`860px` / `16px`), unified `30px` controls across all 6 dashboards, `Projects/Kasturi/` tracking hub |
 | **`v1.0.3`** | 2026-12-26 | `1.0.2` sync | `1.0.2` sync | Kasturi Workspace OS sub-90 KB sync & `.base` trackers |
 | **`1.0.2`** | 2026-12-26 | `89.2 KB` (`csso` + `:is()`) | `1.0.2` SLSA provenance | Sub-90 KB optimization & `screenshot.png` `3:2` Community cover |
@@ -23,7 +24,7 @@ Chronological engineering & release log synchronized across [`obsidian-kasturi`]
 
 ---
 
-## Verification Baselines (`v1.1.0`)
+## Verification Baselines (`v1.1.1`)
 
 - **Playwright Multi-Viewport Audit (`phase3_verify.mjs`):** Passed `1440×900`, `900×800`, and `390×800` across both `Dusk` (Dark) and `Vellum` (Light) modes with `0` console/page errors, `0` horizontal overflow, unified `30px / 7px` controls, identical symmetry metrics across all 6 dashboards, `colorScheme` lock (`dark` / `light`), `0` `<select>` dropdowns in sidebar, and centered `860px+` `16px`-radius Share modal.
 - **Plugin E2E Suite (`test_pdf_studio.mjs`):** Verified zero-reload PDF highlights, compact Tier 1 selection capsule + clamping, structured observations (`Claim` + `#thesis`), click-to-insert quote clipper in Markdown mode, 4-pill PDF status bar, two-way fenced Companion Markdown sync, Deliverables exporters (`Matrix`, `Flashcards`, `Bibliography`), and PNG/SVG Share generator.
