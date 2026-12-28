@@ -18,6 +18,13 @@ const comp = dv.component;
 
 const boards = [
   {
+    name: "Kasturi Board",
+    path: "Projects/Kasturi/Kasturi Kanban.md",
+    tone: "amber",
+    barColor: "#f5e0dc",
+    sections: { backlog: "## Backlog", active: "## In Progress", review: "## Review & Community", done: "## Shipped" },
+  },
+  {
     name: "Project Board",
     path: "Projects/Project Board.md",
     tone: "purple",

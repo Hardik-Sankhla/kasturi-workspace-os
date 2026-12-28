@@ -9,11 +9,12 @@ kanban-plugin: board
 
 ## In Progress
 
-- [ ] Implement zero-reload PDF overlay sync #kasturi
-- [ ] Document Bento dashboard layouts #docs
+- [ ] Submit [[Projects/Kasturi/00_INDEX|Kasturi v1.1.0]] (`obsidian-kasturi` & `kasturi-pdf-studio`) to Obsidian Community Directory #kasturi
+- [ ] Share `LAUNCH_KIT.md` gallery & 60fps walkthroughs #kasturi
 
 ## Done
 
+- [x] Ship [[Projects/Kasturi/Release & Feature Log|Kasturi v1.1.0]] (Theme + PDF Studio + Workspace OS releases) #kasturi
 - [x] Configure Kasturi 4-flavor color system #theme
 - [x] Add Kasturi notebook paper backgrounds #ui
 

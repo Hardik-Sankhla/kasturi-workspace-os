@@ -536,7 +536,7 @@ const kpiRefs = {
   proj: makeKpiCard("Projects", false),
 };
 kpiRefs.ml.subEl.textContent = "Chapters, builds & trackers";
-kpiRefs.proj.subEl.textContent = "Atlas & active ideas";
+kpiRefs.proj.subEl.textContent = "Kasturi, builds & ideas";
 
 // === 4b. Live Continue Reading Strip Directly Below KPI Row ===
 const readCard = shell.createDiv({ cls: "lin-card lib-home-card" });
@@ -869,6 +869,7 @@ const telBody = telCard.createDiv({ cls: "lin-card-body" });
 const telemetryDefs = [
   { name: "ML Chapters", folder: "ML Systems/Chapters", max: 21, color: "#3b82f6" },
   { name: "ML Builds", folder: "ML Systems/Builds", max: 19, color: "#6366f1" },
+  { name: "Kasturi Hub", folder: "Projects/Kasturi", max: 10, color: "#f5e0dc" },
   { name: "Atlas Docs", folder: "Projects/Atlas", max: 60, color: "#8b5cf6" },
   { name: "Rust & AI Notes", folder: "Engineering & Study", max: 25, color: "#10b981" },
   { name: "Career & Prep", folder: "Career & Jobs", max: 15, color: "#f59e0b" },
@@ -919,6 +920,8 @@ hubTitle.createSpan({ text: "Direct Links" });
 const hubBody = hubCard.createDiv({ cls: "lin-card-body" });
 
 const hubs = [
+  { title: "Kasturi Ecosystem Hub", path: "Projects/Kasturi/00_INDEX.md", tag: "KASTURI", tone: "purple" },
+  { title: "Kasturi Roadmap Kanban", path: "Projects/Kasturi/Kasturi Kanban.md", tag: "KANBAN", tone: "amber" },
   { title: "Personal Library & Reading OS", path: "Library Dashboard.md", tag: "LIBRARY", tone: "purple" },
   { title: "ML Systems Master Index", path: "ML Systems/ML Systems Master Index.md", tag: "INDEX", tone: "blue" },
   { title: "Systems Study Guide", path: "ML Systems/Documentation/Systems Study Guide.md", tag: "REPO", tone: "amber" },
