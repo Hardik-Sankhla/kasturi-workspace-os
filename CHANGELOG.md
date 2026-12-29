@@ -5,6 +5,15 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.1.3] — 2026-12-29 *(Obsidian Community Directory Compliance, Virtual-Scroller Sync & Ribbon Icon Fix)*
+
+### Fixed & Synced
+- **Obsidian Community Directory Compliance (`Kasturi PDF Studio 1.1.3`):** Restored `"name": "Kasturi PDF Studio"` in `manifest.json` to match the Community Directory entry, eliminated `new Function()` dynamic code execution and `vault.adapter` reads completely, and standardized Command Palette / Settings labels to Obsidian sentence-case guidelines.
+- **Eliminated File Explorer Virtual-Scroll Gaps (`.obsidian/themes/Kasturi/theme.css 1.1.3`, `.obsidian/snippets/erp-dashboard.css`, `Kasturi PDF Studio 1.1.3`):** Removed CSS `display: flex` + `order` from `.nav-files-container > div` and moved root folder/dashboard prioritization into native `FileExplorerView.getSortedFolderItems`, eliminating mid-list blank voids and vanished root files when large folders expand.
+- **Full-Size Leftmost Ribbon Reset Icon (`Kasturi PDF Studio 1.1.3`):** Switched top-left Reset Default Layout ribbon button to Obsidian's built-in Lucide `"undo-2"` icon so it renders crisp and full-sized matching native ribbon icons.
+
+---
+
 ## [v1.1.2] — 2026-12-28 *(Large-PDF Zero-Lag Engine & Clean File Explorer Tree)*
 
 ### Fixed & Synced

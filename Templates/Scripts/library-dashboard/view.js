@@ -1,5 +1,5 @@
 // Kasturi Personal Library & Research OS Dashboard (DataviewJS)
-// Clean-room MIT implementation powered by Kasturi Research & PDF Studio + Dataview
+// Clean-room MIT implementation powered by Kasturi PDF Studio + Dataview
 
 (() => {
   const currentPath = dv.current()?.file?.path;
@@ -533,7 +533,7 @@ const actionSpecs = [
     label: "Search Marks",
     onClick: () => {
       const ok = app.commands.executeCommandById("kasturi-pdf-studio:search-all-highlights");
-      if (!ok) new Notice("Enable Kasturi Research & PDF Studio to search indexed highlights.");
+      if (!ok) new Notice("Enable Kasturi PDF Studio to search indexed highlights.");
     },
   },
   {
@@ -714,7 +714,7 @@ function renderInsightsAndDeliverables(items) {
         if (plugin && typeof plugin.exportSynthesisMatrix === "function") {
           await plugin.exportSynthesisMatrix();
         } else {
-          new Notice("Enable Kasturi Research & PDF Studio to generate the Synthesis Matrix.");
+          new Notice("Enable Kasturi PDF Studio to generate the Synthesis Matrix.");
         }
       },
     },
@@ -726,7 +726,7 @@ function renderInsightsAndDeliverables(items) {
         if (plugin && typeof plugin.exportStudyFlashcards === "function") {
           await plugin.exportStudyFlashcards();
         } else {
-          new Notice("Enable Kasturi Research & PDF Studio to generate Flashcards.");
+          new Notice("Enable Kasturi PDF Studio to generate Flashcards.");
         }
       },
     },
@@ -738,7 +738,7 @@ function renderInsightsAndDeliverables(items) {
         if (plugin && typeof plugin.exportAnnotatedBibliography === "function") {
           await plugin.exportAnnotatedBibliography();
         } else {
-          new Notice("Enable Kasturi Research & PDF Studio to generate Annotated Bibliography.");
+          new Notice("Enable Kasturi PDF Studio to generate Annotated Bibliography.");
         }
       },
     },

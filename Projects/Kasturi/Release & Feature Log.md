@@ -1,7 +1,7 @@
 ---
 domain: "Projects"
 status: active
-version: "1.1.2"
+version: "1.1.3"
 tags: [projects, kasturi, changelog, releases]
 ---
 
@@ -15,6 +15,7 @@ Chronological engineering & release log synchronized across [`obsidian-kasturi`]
 
 | Release | Date | Theme (`theme.css`) | Plugin (`kasturi-pdf-studio`) | Highlights |
 | :--- | :--- | :--- | :--- | :--- |
+| **`v1.1.3`** | 2026-12-28 | `1.1.3` (`88.4 KB`, `0 !important`, `0 :has()`) | `1.1.3` (Virtualizer sort + SLSA) | Eliminated File Explorer `vInfinityScroll` blank voids & culled root items by replacing CSS `flex`/`order` with native `FileExplorerView.getSortedFolderItems`; fixed leftmost Reset Layout ribbon button to crisp full-size Lucide `"undo-2"` icon |
 | **`v1.1.2`** | 2026-12-28 | `1.1.2` (`89.2 KB`, `0 !important`, `0 :has()`) | `1.1.2` (Zero-lag PDF hotfix + SLSA) | Eliminated `revealLeaf` focus loops, zero `.md` writes & zero vault scans on PDF scroll (`5.1 ms` / 100 pages on 2,020-page PDFs), GPU-free Sepia wash, removed File Explorer vertical guide lines & nested chevrons |
 | **`v1.1.1`** | 2026-12-28 | `1.1.1` (`88.8 KB`, `0 !important`) | `1.1.1` (ES modules + SLSA) | One-Stop `☰` Command Navigator + live Cursor Glimpse (`HOME`, `LIBRARY`, `KANBAN`, `KASTURI`, `SYSTEMS`, `ENG & CAREER`, `READING & NOTES`, `APPEARANCE`), leftmost `↩` Reset Default Layout ribbon action, `Notes` deliverables strip, repaired `vault-private` parity |
 | **`v1.1.0`** | 2026-12-28 | `1.1.0` (`88.5 KB`, `0 !important`) | `1.1.0` (ES modules + SLSA) | Personal Library OS, calm context-aware Right Sidebar (`Reading & Notes` / 4-pill `Kasturi Studio` / slim `Kasturi Library`), native inspector pane & `<select>` Dark/Light fix, centered wide curved `Share` popup (`860px` / `16px`), unified `30px` controls across all 6 dashboards, `Projects/Kasturi/` tracking hub |

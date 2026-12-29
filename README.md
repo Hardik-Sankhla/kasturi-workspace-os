@@ -7,7 +7,7 @@
 **Kasturi 🌸 — Official Obsidian Theme** *(Pre-Wired Reference Vault)*  
 Made with ❤️ &amp; 🌸 by **[Hardik Sankhla](https://github.com/Hardik-Sankhla)** (https://github.com/Hardik-Sankhla) · [MIT License](./LICENSE)
 
-A cohesive Obsidian engineering, research, and deep-reading workspace built on the **[Kasturi](https://github.com/Hardik-Sankhla/obsidian-kasturi)** theme and **[Kasturi Research & PDF Studio](https://github.com/Hardik-Sankhla/kasturi-pdf-studio)** (`kasturi-pdf-studio`).
+A cohesive Obsidian engineering, research, and deep-reading workspace built on the **[Kasturi](https://github.com/Hardik-Sankhla/obsidian-kasturi)** theme and **[Kasturi PDF Studio](https://github.com/Hardik-Sankhla/kasturi-pdf-studio)** (`kasturi-pdf-studio`).
 
 ### What's Inside v1.1.1
 - **One-Stop Right Sidebar (`☰` Navigator &amp; Live Cursor Glimpse) + Leftmost `↩` Layout Reset:** Click the 3-line `☰` toggle inside `Kasturi Studio` to glide across **HOME**, **LIBRARY**, **KANBAN**, **KASTURI**, **SYSTEMS**, **ENG &amp; CAREER**, **READING &amp; NOTES**, and **APPEARANCE** — hovering any item previews live telemetry, library progress, clickable notes, or 1-click theme/stationery controls before opening. Need a clean reset? Click the top-leftmost **↩ Reset Default Layout** ribbon icon anytime to restore default `Files`, `Dashboard.md`, and Right Sidebar panels.
