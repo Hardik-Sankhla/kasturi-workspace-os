@@ -1,7 +1,7 @@
 ---
 domain: "Projects"
 status: active
-version: "1.1.3"
+version: "1.1.4"
 tags: [projects, kasturi, changelog, releases]
 ---
 
@@ -15,6 +15,7 @@ Chronological engineering & release log synchronized across [`obsidian-kasturi`]
 
 | Release | Date | Theme (`theme.css`) | Plugin (`kasturi-pdf-studio`) | Highlights |
 | :--- | :--- | :--- | :--- | :--- |
+| **`v1.1.4`** | 2026-12-29 | `1.1.4` (`88.4 KB`, `0 !important`, `0 :has()`) | `1.1.4` (`infinityScroll` cache heal + SLSA) | Fixed Obsidian `vChildren.setChildren` stale `info.computed`/`info.hidden` cache when >20-file directories expand; updated `community.obsidian.md` listings (`1.1.4`) with razor-sharp `2400×1600` (`3:2` Retina) & `1024×576` (`16:9` Retina) zero-crop covers |
 | **`v1.1.3`** | 2026-12-28 | `1.1.3` (`88.4 KB`, `0 !important`, `0 :has()`) | `1.1.3` (Virtualizer sort + SLSA) | Eliminated File Explorer `vInfinityScroll` blank voids & culled root items by replacing CSS `flex`/`order` with native `FileExplorerView.getSortedFolderItems`; fixed leftmost Reset Layout ribbon button to crisp full-size Lucide `"undo-2"` icon |
 | **`v1.1.2`** | 2026-12-28 | `1.1.2` (`89.2 KB`, `0 !important`, `0 :has()`) | `1.1.2` (Zero-lag PDF hotfix + SLSA) | Eliminated `revealLeaf` focus loops, zero `.md` writes & zero vault scans on PDF scroll (`5.1 ms` / 100 pages on 2,020-page PDFs), GPU-free Sepia wash, removed File Explorer vertical guide lines & nested chevrons |
 | **`v1.1.1`** | 2026-12-28 | `1.1.1` (`88.8 KB`, `0 !important`) | `1.1.1` (ES modules + SLSA) | One-Stop `☰` Command Navigator + live Cursor Glimpse (`HOME`, `LIBRARY`, `KANBAN`, `KASTURI`, `SYSTEMS`, `ENG & CAREER`, `READING & NOTES`, `APPEARANCE`), leftmost `↩` Reset Default Layout ribbon action, `Notes` deliverables strip, repaired `vault-private` parity |

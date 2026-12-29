@@ -12,7 +12,7 @@ tags: [projects, kasturi, kanban]
 
 ## In Progress
 
-- [ ] Monitor user feedback & incoming issues on `1.1.3` releases #kasturi #ops
+- [ ] Monitor user feedback & incoming issues on `1.1.4` releases #kasturi #ops
 - [ ] Track real-world PDF annotations & companion notes telemetry in `Daily Logs` #kasturi #library
 
 ## Review & Community
@@ -23,6 +23,8 @@ tags: [projects, kasturi, kanban]
 
 ## Shipped
 
+- [x] Ship `v1.1.4` (Large-directory >20-file `infinityScroll` cache invalidation + Retina `2400×1600` zero-crop Community Portal showcase) #kasturi #release
+- [x] Publish & verify `kasturi-pdf-studio` (`1.1.3`) live on `community.obsidian.md/plugins/kasturi-pdf-studio` #kasturi #release
 - [x] Ship `v1.1.3` (Native `FileExplorerView.getSortedFolderItems` virtual-scroll fix + full-size `"undo-2"` Reset Layout ribbon icon) #kasturi #release
 - [x] Ship `v1.1.2` (Zero-lag 2,020-page PDF scroll engine, zero `revealLeaf` focus hijack, zero File Explorer guide lines/chevrons) #kasturi #release
 - [x] Ship `v1.1.1` (`☰` One-Stop Navigator + Live Cursor Glimpse, Leftmost `↩` Reset Layout, Multi-Vault Parity) across all 3 Kasturi repos #kasturi #release

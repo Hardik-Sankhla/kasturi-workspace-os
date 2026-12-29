@@ -5,6 +5,14 @@ Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (
 
 ---
 
+## [v1.1.4] — 2026-12-29 *(Large-Folder `infinityScroll` Cache Invalidation & High-DPI Listing Assets)*
+
+### Fixed & Synced
+- **Large-Folder File Explorer `infinityScroll` Cache Invalidation (`Kasturi PDF Studio 1.1.4`):** Invalidates stale `info.computed` / `info.hidden` flags across `view.fileItems` and `infinityScroll.rootEl` when root items reorder so expanding directories with 20–100+ files never hides folders or creates blank gaps.
+- **Synced `Kasturi 1.1.4` &amp; High-DPI Cover Assets:** Updated bundled `Kasturi 1.1.4` theme, `kasturi-pdf-studio 1.1.4`, and `Projects/Kasturi/` release tracker (`v1.1.4`).
+
+---
+
 ## [v1.1.3] — 2026-12-29 *(Obsidian Community Directory Compliance, Virtual-Scroller Sync & Ribbon Icon Fix)*
 
 ### Fixed & Synced
