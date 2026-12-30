@@ -17,10 +17,11 @@ tags: [projects, kasturi, kanban]
 
 ## Review & Community
 
-- [ ] Update `community.obsidian.md` plugin (`kasturi-pdf-studio` → `Kasturi Workbench`, Lucide `layers` icon) & theme (`Kasturi 1.2.0`) listings #kasturi #release
 - [ ] Share `LAUNCH_KIT.md` gallery & 60fps walkthroughs on `r/ObsidianMD` and Obsidian Discord #kasturi #launch
 
 ## Shipped
+
+- [x] Update `community.obsidian.md` plugin (`kasturi-pdf-studio` → `Kasturi Workbench`, Lucide `layers` icon) & theme (`Kasturi 1.2.0`) listings #kasturi #release
 
 - [x] Ship `v1.2.0` (Canonical `Kasturi Workbench` rebrand + CSS decoupling from `theme.css` + GPU `backdrop-filter` / `mix-blend-mode` removal + pixel-locked `.textLayer` highlights + `ResizeObserver`/scroll popover clamping) #kasturi #release
 - [x] Ship `v1.1.4` (Large-directory >20-file `infinityScroll` cache invalidation + Retina `2400×1600` zero-crop Community Portal showcase) #kasturi #release
