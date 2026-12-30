@@ -1,7 +1,7 @@
 ---
 domain: "Projects"
 status: active
-version: "1.1.4"
+version: "1.2.0"
 tags: [projects, kasturi, changelog, releases]
 ---
 
@@ -15,6 +15,7 @@ Chronological engineering & release log synchronized across [`obsidian-kasturi`]
 
 | Release | Date | Theme (`theme.css`) | Plugin (`kasturi-pdf-studio`) | Highlights |
 | :--- | :--- | :--- | :--- | :--- |
+| **`v1.2.0`** | 2026-12-30 | `1.2.0` (`85.3 KB`, `0 !important`, `0 :has()`, zero `backdrop-filter`) | `1.2.0` (Kasturi Workbench + SLSA) | Canonical Community Directory rebrand (`Kasturi Workbench`, id `kasturi-pdf-studio`, Lucide `layers` icon, plain ASCII `Hardik Sankhla` authorship, `AGENTS.md` release guardrails), stripped `.pdf-container`/`.pdf-toolbar`/`.textLayer` CSS from `theme.css` & retired `pdf-viewer-fix.css`, pixel-locked `.textLayer`/`.canvasWrapper` highlights with `mix-blend-mode: normal` RGBA fills, `ResizeObserver`/scroll popover clamping below `.pdf-toolbar`, `.pdfViewer`-scoped selection listeners, and `O(1)` unannotated page exit |
 | **`v1.1.4`** | 2026-12-29 | `1.1.4` (`88.4 KB`, `0 !important`, `0 :has()`) | `1.1.4` (`infinityScroll` cache heal + SLSA) | Fixed Obsidian `vChildren.setChildren` stale `info.computed`/`info.hidden` cache when >20-file directories expand; updated `community.obsidian.md` listings (`1.1.4`) with razor-sharp `2400×1600` (`3:2` Retina) & `1024×576` (`16:9` Retina) zero-crop covers |
 | **`v1.1.3`** | 2026-12-28 | `1.1.3` (`88.4 KB`, `0 !important`, `0 :has()`) | `1.1.3` (Virtualizer sort + SLSA) | Eliminated File Explorer `vInfinityScroll` blank voids & culled root items by replacing CSS `flex`/`order` with native `FileExplorerView.getSortedFolderItems`; fixed leftmost Reset Layout ribbon button to crisp full-size Lucide `"undo-2"` icon |
 | **`v1.1.2`** | 2026-12-28 | `1.1.2` (`89.2 KB`, `0 !important`, `0 :has()`) | `1.1.2` (Zero-lag PDF hotfix + SLSA) | Eliminated `revealLeaf` focus loops, zero `.md` writes & zero vault scans on PDF scroll (`5.1 ms` / 100 pages on 2,020-page PDFs), GPU-free Sepia wash, removed File Explorer vertical guide lines & nested chevrons |

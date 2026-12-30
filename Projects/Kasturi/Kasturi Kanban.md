@@ -12,17 +12,17 @@ tags: [projects, kasturi, kanban]
 
 ## In Progress
 
-- [ ] Monitor user feedback & incoming issues on `1.1.4` releases #kasturi #ops
+- [ ] Monitor user feedback & incoming issues on `1.2.0` releases #kasturi #ops
 - [ ] Track real-world PDF annotations & companion notes telemetry in `Daily Logs` #kasturi #library
 
 ## Review & Community
 
-- [ ] Submit `obsidian-kasturi` (`1.1.3`) to `obsidianmd/obsidian-releases` theme directory #kasturi #release
-- [ ] Submit `kasturi-pdf-studio` (`1.1.3`) to `obsidianmd/obsidian-releases` plugin directory #kasturi #release
+- [ ] Update `community.obsidian.md` plugin (`kasturi-pdf-studio` → `Kasturi Workbench`, Lucide `layers` icon) & theme (`Kasturi 1.2.0`) listings #kasturi #release
 - [ ] Share `LAUNCH_KIT.md` gallery & 60fps walkthroughs on `r/ObsidianMD` and Obsidian Discord #kasturi #launch
 
 ## Shipped
 
+- [x] Ship `v1.2.0` (Canonical `Kasturi Workbench` rebrand + CSS decoupling from `theme.css` + GPU `backdrop-filter` / `mix-blend-mode` removal + pixel-locked `.textLayer` highlights + `ResizeObserver`/scroll popover clamping) #kasturi #release
 - [x] Ship `v1.1.4` (Large-directory >20-file `infinityScroll` cache invalidation + Retina `2400×1600` zero-crop Community Portal showcase) #kasturi #release
 - [x] Publish & verify `kasturi-pdf-studio` (`1.1.3`) live on `community.obsidian.md/plugins/kasturi-pdf-studio` #kasturi #release
 - [x] Ship `v1.1.3` (Native `FileExplorerView.getSortedFolderItems` virtual-scroll fix + full-size `"undo-2"` Reset Layout ribbon icon) #kasturi #release

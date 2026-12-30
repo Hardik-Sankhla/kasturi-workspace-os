@@ -26,5 +26,5 @@ tags: [library, reading]
 - [ ] 
 
 <!-- kasturi-annotations:start -->
-<!-- Kasturi PDF Studio manages the synced highlights block below. Prose outside these markers is always preserved. -->
+<!-- Kasturi Workbench manages the synced highlights block below. Prose outside these markers is always preserved. -->
 <!-- kasturi-annotations:end -->

@@ -1,7 +1,15 @@
 # Changelog — Kasturi Workspace OS
 
-**Kasturi 🌸 — Official Obsidian Theme** *(Pre-Wired Reference Vault)*  
-Made with ❤️ & 🌸 by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (`https://github.com/Hardik-Sankhla`)
+**Kasturi — Official Obsidian Theme Ecosystem** *(Pre-Wired Reference Vault)*  
+Made by [Hardik Sankhla](https://github.com/Hardik-Sankhla) (`https://github.com/Hardik-Sankhla`)
+
+---
+
+## [v1.2.0] — 2026-12-30 *(Canonical Kasturi Workbench Rebrand, CSS Decoupling & GPU Optimization)*
+
+### Changed & Synced
+- **Canonical Community Directory Branding (`Kasturi 1.2.0`, `Kasturi Workbench 1.2.0`):** Locked canonical plugin `name: "Kasturi Workbench"` (`id: kasturi-pdf-studio`), Lucide `"layers"` icon, and plain-text `Hardik Sankhla` authorship across manifests, UI headers, templates, `Projects/Kasturi/` tracker, and `AGENTS.md` release rules.
+- **CSS Decoupling & Compositor Acceleration (`.obsidian/themes/Kasturi/theme.css 1.2.0`, `erp-dashboard.css`):** Removed duplicate `.pdf-container`/`.pdf-toolbar`/`.textLayer` rules from `theme.css`, retired `.obsidian/snippets/pdf-viewer-fix.css`, eliminated `backdrop-filter: blur(...)` across cards/kanban/modals, switched PDF highlight overlays & sepia paper wash to `mix-blend-mode: normal` RGBA fills, added `contain: layout style` on `.pdfViewer .page` and `.lin-card`, and added `.textLayer` pixel-locking + `ResizeObserver`/scroll popover clamping below `.pdf-toolbar`.
 
 ---
 

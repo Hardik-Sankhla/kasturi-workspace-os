@@ -13,7 +13,7 @@ tags: [kasturi, daily-log]
 ## Morning Priorities
 
 - [x] Review architecture decision records
-- [x] Annotate Chapter 1 in **Kasturi PDF Studio**
+- [x] Annotate Chapter 1 in **Kasturi Workbench**
 - [ ] Export marginalia to Markdown summary
 
 ---
